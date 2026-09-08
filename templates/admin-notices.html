@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notices | ATSBV Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="header">
+    <div class="container navbar">
+        <a href="/" class="brand">
+            <div class="logo">ATSBV</div>
+            <div class="school-name">
+                <h1>ATSBV</h1>
+                <p>Admin Portal</p>
+            </div>
+        </a>
+        <nav>
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('logout') }}" class="teacher-login">Logout</a>
+        </nav>
+    </div>
+</header>
+
+<section class="section">
+    <div class="container">
+
+        <div class="section-heading">
+            <p>ADMINISTRATION</p>
+            <h2>Notice Management</h2>
+            <p style="color:#777;letter-spacing:0;margin-top:10px;">
+                Publish official school notices from here.
+            </p>
+        </div>
+
+        {% if error %}
+        <div class="notice" style="margin-bottom:25px;">
+            <span class="notice-date">ERROR</span>
+            <div><p>{{ error }}</p></div>
+        </div>
+        {% endif %}
+
+        <div class="welcome-card" style="text-align:left;margin-bottom:45px;">
+            <h2>Add New Notice</h2>
+            <p style="color:#777;margin:10px 0 25px;">
+                Published notices will automatically appear on the public website.
+            </p>
+
+            <form method="POST" action="{{ url_for('add_notice') }}">
+
+                <label for="title">Notice Title *</label>
+                <input id="title" type="text" name="title" placeholder="Example: School will remain closed on Monday" required>
+
+                <br><br>
+
+                <label for="notice_date">Notice Date *</label>
+                <input id="notice_date" type="date" name="notice_date" required>
+
+                <br><br>
+
+                <label for="description">Notice Details *</label>
+                <textarea id="description" name="description" rows="6" placeholder="Write the official notice here..." required></textarea>
+
+                <br><br>
+
+                <label>
+                    <input type="checkbox" name="important" value="1">
+                    Mark as Important Notice
+                </label>
+
+                <br><br>
+
+                <button type="submit">+ Publish Notice</button>
+            </form>
+        </div>
+
+        <div class="section-heading" style="margin-bottom:30px;">
+            <p>PUBLISHED</p>
+            <h2>Current Notices</h2>
+        </div>
+
+        {% if notices %}
+            {% for notice in notices %}
+            <div class="notice" style="margin-bottom:15px;align-items:flex-start;">
+                <span class="notice-date">
+                    {% if notice['important'] %}IMPORTANT{% else %}NOTICE{% endif %}
+                </span>
+                <div style="flex:1;">
+                    <h3>{{ notice['title'] }}</h3>
+                    <p style="color:#888;margin:4px 0 10px;">{{ notice['notice_date'] }}</p>
+                    <p>{{ notice['description'] }}</p>
+                </div>
+                <form method="POST" action="{{ url_for('delete_notice', notice_id=notice['id']) }}">
+                    <button type="submit">Delete</button>
+                </form>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="welcome-card">
+                <div class="card-icon">📢</div>
+                <h3>No Notices Yet</h3>
+                <p>Publish the first official school notice above.</p>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+
+<footer>
+    <div class="copyright">© 2026 ATSBV. Admin Portal.</div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}
+Classes | ATSBV School
+{% endblock %}
+
+{% block content %}
+
+<section class="admin-page">
+
+    <div class="container">
+
+        <div class="admin-page-header">
+
+            <div>
+
+                <p class="section-label">
+                    ADMINISTRATION
+                </p>
+
+                <h1>
+                    Classes & Sections
+                </h1>
+
+                <p>
+                    Manage school classes and their sections.
+                </p>
+
+            </div>
+
+            <a
+                href="{{ url_for('add_class') }}"
+                class="admin-primary-button"
+            >
+                + Add Class
+            </a>
+
+        </div>
+
+
+        <div class="teacher-table-card">
+
+            {% if classes %}
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Class</th>
+                            <th>Section</th>
+                            <th>Class Name</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in classes %}
+
+                        <tr>
+
+                            <td>
+                                <strong>
+                                    {{ item["class_name"] }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {{ item["section"] }}
+                            </td>
+
+                            <td>
+                                {{ item["class_name"] }}-{{ item["section"] }}
+                            </td>
+
+                            <td>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'delete_class',
+                                        class_id=item['id']
+                                    ) }}"
+                                    onsubmit="return confirm(
+                                        'Delete this class section?'
+                                    );"
+                                >
+
+                                    <button
+                                        type="submit"
+                                        class="delete-button"
+                                    >
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    🏫
+                </div>
+
+                <h2>
+                    No Classes Added
+                </h2>
+
+                <p>
+                    Add classes and sections when the
+                    official school information is available.
+                </p>
+
+                <a
+                    href="{{ url_for('add_class') }}"
+                    class="admin-primary-button"
+                >
+                    + Add First Class
+                </a>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

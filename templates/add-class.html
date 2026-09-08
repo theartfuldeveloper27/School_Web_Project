@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}
+Add Class | ATSBV School
+{% endblock %}
+
+{% block content %}
+
+<section class="admin-page">
+
+    <div class="container">
+
+        <div class="form-card">
+
+            <p class="section-label">
+                CLASS MANAGEMENT
+            </p>
+
+            <h1>
+                Add Class & Section
+            </h1>
+
+            <p class="form-description">
+                Add each section according to the school's
+                actual class structure.
+            </p>
+
+
+            {% if error %}
+
+            <div class="login-error">
+                {{ error }}
+            </div>
+
+            {% endif %}
+
+
+            <form method="POST">
+
+                <div class="form-group">
+
+                    <label for="class_name">
+                        Class *
+                    </label>
+
+                    <input
+                        type="text"
+                        id="class_name"
+                        name="class_name"
+                        placeholder="Example: 6"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="section">
+                        Section *
+                    </label>
+
+                    <input
+                        type="text"
+                        id="section"
+                        name="section"
+                        placeholder="Example: A"
+                        maxlength="5"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="class-preview">
+
+                    Class will appear as:
+
+                    <strong>
+                        Class 6-A
+                    </strong>
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <a
+                        href="{{ url_for('manage_classes') }}"
+                        class="cancel-button"
+                    >
+                        Cancel
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="admin-primary-button"
+                    >
+                        Add Class
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

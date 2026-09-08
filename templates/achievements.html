@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Achievements | ATSBV</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<header class="header">
+
+    <div class="container navbar">
+
+        <a href="/" class="brand">
+
+            <div class="logo">ATSBV</div>
+
+            <div class="school-name">
+
+                <h1>ATSBV</h1>
+
+                <p>Achievements</p>
+
+            </div>
+
+        </a>
+
+        <nav>
+
+            <a href="/">Home</a>
+            <a href="/about">About</a>
+            <a href="/academics">Academics</a>
+            <a href="/facilities">Facilities</a>
+            <a href="/achievements">Achievements</a>
+            <a href="/gallery">Gallery</a>
+            <a href="/contact">Contact</a>
+
+            <a href="/teacher-login"
+               class="teacher-login">
+                Teacher Login
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+<section class="section">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <p>OUR ACHIEVEMENTS</p>
+
+            <h2>Achievements & Awards</h2>
+
+        </div>
+
+
+        {% if achievements %}
+
+        <div class="facility-grid">
+
+            {% for item in achievements %}
+
+            <div class="facility-card">
+
+                <span>🏆</span>
+
+                <h3>
+                    {{ item['title'] }}
+                </h3>
+
+                {% if item['year'] %}
+                <p>
+                    {{ item['year'] }}
+                </p>
+                {% endif %}
+
+                {% if item['category'] %}
+                <p>
+                    {{ item['category'] }}
+                </p>
+                {% endif %}
+
+                {% if item['description'] %}
+                <p>
+                    {{ item['description'] }}
+                </p>
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="welcome-card">
+
+            <h3>
+                Achievements will appear here.
+            </h3>
+
+            <p>
+                Official school achievements will be
+                added soon.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<footer>
+
+    <div class="copyright">
+        © 2026 ATSBV. All Rights Reserved.
+    </div>
+
+</footer>
+
+</body>
+</html>

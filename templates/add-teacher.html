@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}
+Add Teacher | ATSBV School
+{% endblock %}
+
+
+{% block content %}
+
+<section class="admin-page">
+
+    <div class="container">
+
+        <div class="form-card">
+
+            <p class="section-label">
+                TEACHER MANAGEMENT
+            </p>
+
+            <h1>
+                Add New Teacher
+            </h1>
+
+            <p class="form-description">
+                The Teacher ID will be generated automatically.
+            </p>
+
+
+            {% if error %}
+
+            <div class="login-error">
+                {{ error }}
+            </div>
+
+            {% endif %}
+
+
+            <form method="POST">
+
+                <div class="form-group">
+
+                    <label for="name">
+                        Teacher Name *
+                    </label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter teacher name"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Teacher ID
+                    </label>
+
+                    <div class="generated-id">
+                        Automatically generated
+                        (TSL101, TSL102...)
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="subject">
+                        Subject
+                    </label>
+
+                    <input
+                        type="text"
+                        id="subject"
+                        name="subject"
+                        placeholder="Example: Mathematics"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="assigned_class">
+                        Assigned Class
+                    </label>
+
+                    <input
+                        type="text"
+                        id="assigned_class"
+                        name="assigned_class"
+                        placeholder="Example: Class 10-A"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="class_teacher_of">
+                        Class Teacher Of
+                    </label>
+
+                    <input
+                        type="text"
+                        id="class_teacher_of"
+                        name="class_teacher_of"
+                        placeholder="Example: Class 10-A"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="password">
+                        Initial Password *
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Create teacher password"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <a
+                        href="{{ url_for('manage_teachers') }}"
+                        class="cancel-button"
+                    >
+                        Cancel
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="admin-primary-button"
+                    >
+                        Create Teacher
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

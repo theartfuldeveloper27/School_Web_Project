@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Add Achievement | ATSBV</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<header class="header">
+
+    <div class="container navbar">
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="brand">
+
+            <div class="logo">ATSBV</div>
+
+            <div class="school-name">
+
+                <h1>ATSBV</h1>
+
+                <p>Admin Portal</p>
+
+            </div>
+
+        </a>
+
+    </div>
+
+</header>
+
+
+<section class="section">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <p>ADMINISTRATION</p>
+
+            <h2>Add Achievement</h2>
+
+        </div>
+
+
+        <div class="welcome-card">
+
+            {% if error %}
+
+            <p style="color:#d9362e;">
+                {{ error }}
+            </p>
+
+            {% endif %}
+
+
+            <form method="POST"
+                  style="
+                      max-width:700px;
+                      margin:auto;
+                      text-align:left;
+                  ">
+
+                <label>Achievement Title</label>
+
+                <input
+                    type="text"
+                    name="title"
+                    required
+                    placeholder="Example: State Level Sports Winner"
+                    style="width:100%;padding:12px;margin:8px 0 18px;border:1px solid #ddd;border-radius:8px;"
+                >
+
+
+                <label>Year</label>
+
+                <input
+                    type="text"
+                    name="year"
+                    placeholder="2026"
+                    style="width:100%;padding:12px;margin:8px 0 18px;border:1px solid #ddd;border-radius:8px;"
+                >
+
+
+                <label>Category</label>
+
+                <input
+                    type="text"
+                    name="category"
+                    placeholder="Sports / Academic / Cultural"
+                    style="width:100%;padding:12px;margin:8px 0 18px;border:1px solid #ddd;border-radius:8px;"
+                >
+
+
+                <label>Description</label>
+
+                <textarea
+                    name="description"
+                    rows="7"
+                    placeholder="Achievement details..."
+                    style="width:100%;padding:12px;margin:8px 0 20px;border:1px solid #ddd;border-radius:8px;"
+                ></textarea>
+
+
+                <button
+                    type="submit"
+                    style="
+                        border:0;
+                        background:#e34a35;
+                        color:white;
+                        padding:12px 22px;
+                        border-radius:8px;
+                        cursor:pointer;
+                        font-weight:bold;
+                    "
+                >
+                    Save Achievement
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+</body>
+</html>

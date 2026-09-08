@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Timetable | ATSBV</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+<body>
+
+    <div class="admin-page">
+
+        <div class="container">
+
+            <div class="admin-page-header">
+
+                <div>
+
+                    <p class="section-label">
+                        ADMINISTRATION
+                    </p>
+
+                    <h1>
+                        Timetable Management
+                    </h1>
+
+                    <p>
+                        Manage the school's 8-period timetable.
+                    </p>
+
+                </div>
+
+                <a
+                    href="{{ url_for('admin_dashboard') }}"
+                    class="cancel-button"
+                >
+                    ← Dashboard
+                </a>
+
+            </div>
+
+
+            <!-- ADD TIMETABLE -->
+
+            <div class="form-card">
+
+                <h2>
+                    Add Timetable Entry
+                </h2>
+
+                <p class="form-description">
+                    Teachers and classes are loaded automatically
+                    from the Admin Panel.
+                </p>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('add_timetable') }}"
+                >
+
+                    <div class="form-group">
+
+                        <label>
+                            Class *
+                        </label>
+
+                        <select
+                            name="class_id"
+                            required
+                        >
+
+                            <option value="">
+                                Select Class
+                            </option>
+
+                            {% for item in classes %}
+
+                            <option value="{{ item['id'] }}">
+
+                                {{ item['class_name'] }}-{{ item['section'] }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Day *
+                        </label>
+
+                        <select
+                            name="day"
+                            required
+                        >
+
+                            <option value="">
+                                Select Day
+                            </option>
+
+                            {% for day in days %}
+
+                            <option value="{{ day }}">
+                                {{ day }}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Period *
+                        </label>
+
+                        <select
+                            name="period"
+                            required
+                        >
+
+                            <option value="">
+                                Select Period
+                            </option>
+
+                            {% for period in periods %}
+
+                            <option value="{{ period }}">
+                                Period {{ period }}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Teacher *
+                        </label>
+
+                        <select
+                            name="teacher_id"
+                            required
+                        >
+
+                            <option value="">
+                                Select Teacher
+                            </option>
+
+                            {% for teacher in teachers %}
+
+                            <option
+                                value="{{ teacher['teacher_id'] }}"
+                            >
+
+                                {{ teacher['teacher_id'] }}
+                                —
+                                {{ teacher['name'] }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Subject *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="subject"
+                            placeholder="Example: Mathematics"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Room
+                        </label>
+
+                        <input
+                            type="text"
+                            name="room"
+                            placeholder="Example: Room 12"
+                        >
+
+                    </div>
+
+
+                    <button
+                        type="submit"
+                        class="admin-primary-button"
+                    >
+                        + Add Timetable Entry
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- EXISTING TIMETABLE -->
+
+            <div class="teacher-table-card">
+
+                <h2>
+                    Current Timetable
+                </h2>
+
+                {% if timetable %}
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Class</th>
+                                <th>Day</th>
+                                <th>Period</th>
+                                <th>Teacher</th>
+                                <th>Subject</th>
+                                <th>Room</th>
+                                <th>Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in timetable %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        {{ item['class_name'] }}-{{ item['section'] }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ item['day'] }}
+                                </td>
+
+                                <td>
+                                    Period {{ item['period'] }}
+                                </td>
+
+                                <td>
+                                    {{ item['teacher_id'] }}
+                                    —
+                                    {{ item['teacher_name'] }}
+                                </td>
+
+                                <td>
+                                    {{ item['subject'] }}
+                                </td>
+
+                                <td>
+                                    {{ item['room'] or '—' }}
+                                </td>
+
+                                <td>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for(
+                                            'delete_timetable',
+                                            entry_id=item['id']
+                                        ) }}"
+                                    >
+
+                                        <button
+                                            type="submit"
+                                            class="delete-button"
+                                        >
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">
+                        📅
+                    </div>
+
+                    <h2>
+                        No Timetable Entries
+                    </h2>
+
+                    <p>
+                        Add teachers and classes first.
+                        Timetable entries can then be created here.
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

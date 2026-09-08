@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Achievements | ATSBV Admin</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+<body>
+
+<header class="header">
+
+    <div class="container navbar">
+
+        <a href="/admin-dashboard" class="brand">
+
+            <div class="logo">
+                ATSBV
+            </div>
+
+            <div class="school-name">
+
+                <h1>ATSBV</h1>
+
+                <p>
+                    Admin Portal
+                </p>
+
+            </div>
+
+        </a>
+
+        <nav>
+
+            <a href="/admin-dashboard">
+                Dashboard
+            </a>
+
+            <a
+                href="{{ url_for('logout') }}"
+                class="teacher-login"
+            >
+                Logout
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+<section class="section">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <p>
+                ADMINISTRATION
+            </p>
+
+            <h2>
+                Achievements
+            </h2>
+
+            <p
+                style="
+                    color:#777;
+                    letter-spacing:0;
+                    margin-top:10px;
+                "
+            >
+                Add and manage school achievements and awards.
+            </p>
+
+        </div>
+
+
+        <!-- ADD ACHIEVEMENT -->
+
+        <div class="dashboard-card">
+
+            <h3>
+                Add Achievement
+            </h3>
+
+            <form
+                method="POST"
+                action="{{ url_for('add_achievement') }}"
+            >
+
+                <p>
+                    <label>
+                        Achievement Title
+                    </label>
+                </p>
+
+                <input
+                    type="text"
+                    name="title"
+                    placeholder="e.g. Inter-School Debate Championship"
+                    required
+                    style="width:100%; padding:12px; margin-bottom:15px;"
+                >
+
+
+                <p>
+                    <label>
+                        Date / Year
+                    </label>
+                </p>
+
+                <input
+                    type="date"
+                    name="achievement_date"
+                    style="width:100%; padding:12px; margin-bottom:15px;"
+                >
+
+
+                <p>
+                    <label>
+                        Category
+                    </label>
+                </p>
+
+                <input
+                    type="text"
+                    name="category"
+                    placeholder="e.g. Sports, Academic, Cultural"
+                    style="width:100%; padding:12px; margin-bottom:15px;"
+                >
+
+
+                <p>
+                    <label>
+                        Description
+                    </label>
+                </p>
+
+                <textarea
+                    name="description"
+                    rows="5"
+                    placeholder="Describe the achievement..."
+                    style="width:100%; padding:12px; margin-bottom:15px;"
+                ></textarea>
+
+
+                <button
+                    type="submit"
+                    class="teacher-login"
+                    style="border:none; cursor:pointer; padding:12px 22px;"
+                >
+                    Add Achievement
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- EXISTING ACHIEVEMENTS -->
+
+        <div style="margin-top:30px;">
+
+            <h3>
+                Existing Achievements
+            </h3>
+
+            {% if achievements %}
+
+                {% for achievement in achievements %}
+
+                    <div
+                        class="dashboard-card"
+                        style="margin-top:15px;"
+                    >
+
+                        <h3>
+                            {{ achievement["title"] }}
+                        </h3>
+
+                        {% if achievement["category"] %}
+
+                            <p>
+                                <strong>
+                                    Category:
+                                </strong>
+
+                                {{ achievement["category"] }}
+                            </p>
+
+                        {% endif %}
+
+
+                        {% if achievement["achievement_date"] %}
+
+                            <p>
+                                <strong>
+                                    Date:
+                                </strong>
+
+                                {{ achievement["achievement_date"] }}
+                            </p>
+
+                        {% endif %}
+
+
+                        {% if achievement["description"] %}
+
+                            <p>
+                                {{ achievement["description"] }}
+                            </p>
+
+                        {% endif %}
+
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('delete_achievement', achievement_id=achievement['id']) }}"
+                            style="margin-top:15px;"
+                        >
+
+                            <button
+                                type="submit"
+                                style="padding:10px 18px; cursor:pointer;"
+                            >
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="dashboard-card">
+
+                    <p>
+                        No achievements have been added yet.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+    </div>
+
+</section>
+
+
+<footer>
+
+    <div class="copyright">
+
+        © 2026 ATSBV.
+        Admin Portal.
+
+    </div>
+
+</footer>
+
+</body>
+
+</html>

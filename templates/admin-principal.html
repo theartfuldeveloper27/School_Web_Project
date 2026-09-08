@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Principal's Message | ATSBV</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="header">
+    <div class="container navbar">
+        <a href="/" class="brand">
+            <div class="logo">ATSBV</div>
+            <div class="school-name">
+                <h1>ATSBV</h1>
+                <p>Principal's Message</p>
+            </div>
+        </a>
+        <nav>
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="/">Website</a>
+            <a href="{{ url_for('logout') }}" class="teacher-login">Logout</a>
+        </nav>
+    </div>
+</header>
+
+<section class="section">
+    <div class="container">
+
+        <div class="section-heading">
+            <p>ADMINISTRATION</p>
+            <h2>Principal's Message</h2>
+            <p style="color:#777;letter-spacing:0;margin-top:10px;">
+                Update the Principal's official profile and message.
+            </p>
+        </div>
+
+        <div class="welcome-card">
+
+            <form method="POST"
+                  enctype="multipart/form-data"
+                  style="max-width:750px;margin:auto;text-align:left;">
+
+                <label>Principal Name</label>
+                <input type="text" name="name"
+                       value="{{ principal['name'] or '' }}"
+                       placeholder="Principal's full name"
+                       style="width:100%;padding:12px;margin:8px 0 18px;border:1px solid #ddd;border-radius:8px;">
+
+                <label>Designation</label>
+                <input type="text" name="designation"
+                       value="{{ principal['designation'] or 'Principal' }}"
+                       placeholder="Principal"
+                       style="width:100%;padding:12px;margin:8px 0 18px;border:1px solid #ddd;border-radius:8px;">
+
+                <label>Principal's Photo</label>
+                <input type="file" name="photo"
+                       accept="image/png,image/jpeg,image/webp"
+                       style="width:100%;padding:12px;margin:8px 0 18px;">
+
+                {% if principal['photo_filename'] %}
+                    <p style="color:#666;margin-bottom:18px;">
+                        Current photo:
+                    </p>
+                    <img
+                        src="{{ url_for('static', filename='uploads/principal/' ~ principal['photo_filename']) }}"
+                        alt="Principal"
+                        style="width:180px;height:220px;object-fit:cover;border-radius:14px;margin-bottom:20px;"
+                    >
+                {% endif %}
+
+                <label>Official Message</label>
+                <textarea name="message" rows="10"
+                          placeholder="Write the Principal's official message..."
+                          style="width:100%;padding:12px;margin:8px 0 20px;border:1px solid #ddd;border-radius:8px;resize:vertical;">{{ principal['message'] or '' }}</textarea>
+
+                <button type="submit"
+                        style="border:0;background:#e34a35;color:white;padding:12px 22px;border-radius:8px;cursor:pointer;font-weight:bold;">
+                    Save Principal's Message
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="copyright">© 2026 ATSBV. Admin Portal.</div>
+</footer>
+
+</body>
+</html>

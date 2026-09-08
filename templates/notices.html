@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Notices | ATSBV</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+<body>
+
+
+<header class="header">
+
+    <div class="container navbar">
+
+        <a href="/" class="brand">
+
+            <div class="logo">
+                ATSBV
+            </div>
+
+            <div class="school-name">
+
+                <h1>
+                    ATSBV
+                </h1>
+
+                <p>
+                    Official School Website
+                </p>
+
+            </div>
+
+        </a>
+
+
+        <nav>
+
+            <a href="/">Home</a>
+            <a href="/about">About</a>
+            <a href="/academics">Academics</a>
+            <a href="/facilities">Facilities</a>
+            <a href="/faculty">Faculty</a>
+            <a href="/achievements">Achievements</a>
+            <a href="/notices">Notices</a>
+            <a href="/gallery">Gallery</a>
+            <a href="/contact">Contact</a>
+
+            <a href="/teacher-login" class="teacher-login">
+                Teacher Login
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+<section class="hero">
+
+    <div class="hero-overlay">
+
+        <div class="hero-content">
+
+            <p class="hero-small">
+                SCHOOL NOTICES
+            </p>
+
+            <h2>
+                Latest School<br>
+                Announcements
+            </h2>
+
+            <p>
+                Stay updated with official ATSBV announcements
+                and important information
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="section">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <p>
+                OFFICIAL UPDATES
+            </p>
+
+            <h2>
+                School Notices
+            </h2>
+
+        </div>
+
+
+        {% if notices %}
+
+            <div class="dashboard-grid">
+
+                {% for notice in notices %}
+
+                    <div class="dashboard-card">
+
+
+                        <div class="dashboard-card-icon">
+
+                            {% if notice['important'] %}
+                                📢
+                            {% else %}
+                                📄
+                            {% endif %}
+
+                        </div>
+
+
+                        {% if notice['important'] %}
+
+                            <span
+                                style="
+                                    display:inline-block;
+                                    margin-bottom:10px;
+                                    font-weight:700;
+                                "
+                            >
+                                IMPORTANT
+                            </span>
+
+                        {% endif %}
+
+
+                        <h3>
+                            {{ notice['title'] }}
+                        </h3>
+
+
+                        {% if notice['notice_date'] %}
+
+                            <p>
+                                <strong>
+                                    Date:
+                                </strong>
+
+                                {{ notice['notice_date'] }}
+                            </p>
+
+                        {% endif %}
+
+
+                        <p style="white-space:pre-line;">
+
+                            {{ notice['description'] }}
+
+                        </p>
+
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="welcome-card">
+
+                <div class="card-icon">
+                    📢
+                </div>
+
+                <h3>
+                    No Notices Available
+                </h3>
+
+                <p>
+                    There are currently no official school notices.
+                    New notices published by the administration
+                    will appear here
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<footer>
+
+    <div class="container footer-grid">
+
+        <div>
+
+            <h3>
+                ATSBV
+            </h3>
+
+            <p>
+                Official school website.
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <h3>
+                Quick Links
+            </h3>
+
+            <a href="/">Home</a>
+            <a href="/about">About</a>
+            <a href="/academics">Academics</a>
+            <a href="/gallery">Gallery</a>
+
+        </div>
+
+
+        <div>
+
+            <h3>
+                Notices
+            </h3>
+
+            <p>
+                Official school announcements and updates.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="copyright">
+
+        © 2026 ATSBV. All Rights Reserved.
+
+    </div>
+
+</footer>
+
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

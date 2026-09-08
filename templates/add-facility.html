@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Add Facility | ATSBV</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<header class="header">
+
+    <div class="container navbar">
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="brand">
+
+            <div class="logo">ATSBV</div>
+
+            <div class="school-name">
+
+                <h1>ATSBV</h1>
+
+                <p>Admin Portal</p>
+
+            </div>
+
+        </a>
+
+    </div>
+
+</header>
+
+
+<section class="section">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <p>ADMINISTRATION</p>
+
+            <h2>Add School Facility</h2>
+
+        </div>
+
+
+        <div class="welcome-card">
+
+            {% if error %}
+
+            <p style="color:#d9362e;">
+                {{ error }}
+            </p>
+
+            {% endif %}
+
+
+            <form method="POST"
+                  style="
+                      max-width:700px;
+                      margin:auto;
+                      text-align:left;
+                  ">
+
+                <label>Facility Name</label>
+
+                <input
+                    type="text"
+                    name="name"
+                    required
+                    placeholder="Example: Science Laboratory"
+                    style="width:100%;padding:12px;margin:8px 0 18px;border:1px solid #ddd;border-radius:8px;"
+                >
+
+
+                <label>Icon</label>
+
+                <input
+                    type="text"
+                    name="icon"
+                    placeholder="🔬"
+                    style="width:100%;padding:12px;margin:8px 0 18px;border:1px solid #ddd;border-radius:8px;"
+                >
+
+
+                <label>Description</label>
+
+                <textarea
+                    name="description"
+                    rows="7"
+                    placeholder="Describe this facility..."
+                    style="width:100%;padding:12px;margin:8px 0 20px;border:1px solid #ddd;border-radius:8px;"
+                ></textarea>
+
+
+                <button
+                    type="submit"
+                    style="
+                        border:0;
+                        background:#e34a35;
+                        color:white;
+                        padding:12px 22px;
+                        border-radius:8px;
+                        cursor:pointer;
+                        font-weight:bold;
+                    "
+                >
+                    Save Facility
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+</body>
+</html>

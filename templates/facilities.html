@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Facilities | ATSBV</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+<body>
+
+
+<header class="header">
+
+    <div class="container navbar">
+
+        <a href="/" class="brand">
+
+            <div class="logo">
+                ATSBV
+            </div>
+
+            <div class="school-name">
+
+                <h1>
+                    ATSBV
+                </h1>
+
+                <p>
+                    Official School Website
+                </p>
+
+            </div>
+
+        </a>
+
+
+        <nav>
+
+            <a href="/">Home</a>
+            <a href="/about">About</a>
+            <a href="/academics">Academics</a>
+            <a href="/facilities">Facilities</a>
+            <a href="/faculty">Faculty</a>
+            <a href="/achievements">Achievements</a>
+            <a href="/notices">Notices</a>
+            <a href="/gallery">Gallery</a>
+            <a href="/contact">Contact</a>
+
+            <a href="/teacher-login" class="teacher-login">
+                Teacher Login
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+<section class="hero">
+
+    <div class="hero-overlay">
+
+        <div class="hero-content">
+
+            <p class="hero-small">
+                SCHOOL FACILITIES
+            </p>
+
+            <h2>
+                Facilities For<br>
+                Better Learning
+            </h2>
+
+            <p>
+                A supportive environment designed for learning,
+                development and student growth.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="section">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <p>
+                OUR CAMPUS
+            </p>
+
+            <h2>
+                School Facilities
+            </h2>
+
+        </div>
+
+
+        {% if facilities %}
+
+            <div class="dashboard-grid">
+
+                {% for facility in facilities %}
+
+                    <div class="dashboard-card">
+
+                        <div class="dashboard-card-icon">
+
+                            {% if facility['category'] %}
+                                🏢
+                            {% else %}
+                                🏫
+                            {% endif %}
+
+                        </div>
+
+
+                        <h3>
+                            {{ facility['name'] }}
+                        </h3>
+
+
+                        {% if facility['category'] %}
+
+                            <p
+                                style="
+                                    font-weight:600;
+                                    margin-bottom:10px;
+                                "
+                            >
+                                {{ facility['category'] }}
+                            </p>
+
+                        {% endif %}
+
+
+                        {% if facility['description'] %}
+
+                            <p>
+                                {{ facility['description'] }}
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="welcome-card">
+
+                <div class="card-icon">
+                    🏫
+                </div>
+
+                <h3>
+                    Facilities Information
+                </h3>
+
+                <p>
+                    School facilities will be displayed here.
+                    Administrators can add facilities through
+                    the Admin Dashboard.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<footer>
+
+    <div class="container footer-grid">
+
+        <div>
+
+            <h3>
+                ATSBV
+            </h3>
+
+            <p>
+                Official school website.
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <h3>
+                Quick Links
+            </h3>
+
+            <a href="/">Home</a>
+            <a href="/about">About</a>
+            <a href="/faculty">Faculty</a>
+            <a href="/gallery">Gallery</a>
+
+        </div>
+
+
+        <div>
+
+            <h3>
+                Facilities
+            </h3>
+
+            <p>
+                Learning • Development • Excellence
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="copyright">
+
+        © 2026 ATSBV. All Rights Reserved.
+
+    </div>
+
+</footer>
+
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

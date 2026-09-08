@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Information | ATSBV</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="header">
+    <div class="container navbar">
+        <a href="/" class="brand">
+            <div class="logo">ATSBV</div>
+            <div class="school-name">
+                <h1>ATSBV</h1>
+                <p>School Information</p>
+            </div>
+        </a>
+        <nav>
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="/">Website</a>
+            <a href="{{ url_for('logout') }}" class="teacher-login">Logout</a>
+        </nav>
+    </div>
+</header>
+
+<section class="section">
+    <div class="container">
+
+        <div class="section-heading">
+            <p>ADMINISTRATION</p>
+            <h2>School Information</h2>
+            <p style="color:#777;letter-spacing:0;margin-top:10px;">
+                Update the official information shown on the school website.
+            </p>
+        </div>
+
+        <div class="welcome-card">
+
+            <form method="POST" style="max-width:750px;margin:auto;text-align:left;">
+
+                <label>School Name</label>
+                <input type="text" name="school_name"
+                       value="{{ school_info['school_name'] or '' }}"
+                       required
+                       style="width:100%;padding:12px;margin:8px 0 18px;border:1px solid #ddd;border-radius:8px;">
+
+                <label>Tagline</label>
+                <input type="text" name="tagline"
+                       value="{{ school_info['tagline'] or '' }}"
+                       placeholder="Example: Excellence in Education"
+                       style="width:100%;padding:12px;margin:8px 0 18px;border:1px solid #ddd;border-radius:8px;">
+
+                <label>School Address</label>
+                <textarea name="address" rows="3"
+                          style="width:100%;padding:12px;margin:8px 0 18px;border:1px solid #ddd;border-radius:8px;resize:vertical;">{{ school_info['address'] or '' }}</textarea>
+
+                <label>Phone Number</label>
+                <input type="text" name="phone"
+                       value="{{ school_info['phone'] or '' }}"
+                       placeholder="+91..."
+                       style="width:100%;padding:12px;margin:8px 0 18px;border:1px solid #ddd;border-radius:8px;">
+
+                <label>Email Address</label>
+                <input type="email" name="email"
+                       value="{{ school_info['email'] or '' }}"
+                       placeholder="school@example.com"
+                       style="width:100%;padding:12px;margin:8px 0 18px;border:1px solid #ddd;border-radius:8px;">
+
+                <label>About School</label>
+                <textarea name="about_text" rows="7"
+                          placeholder="Write the official school introduction..."
+                          style="width:100%;padding:12px;margin:8px 0 20px;border:1px solid #ddd;border-radius:8px;resize:vertical;">{{ school_info['about_text'] or '' }}</textarea>
+
+                <button type="submit"
+                        style="border:0;background:#e34a35;color:white;padding:12px 22px;border-radius:8px;cursor:pointer;font-weight:bold;">
+                    Save School Information
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="copyright">© 2026 ATSBV. Admin Portal.</div>
+</footer>
+
+</body>
+</html>

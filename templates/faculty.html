@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Faculty | ATSBV</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+<body>
+
+
+<header class="header">
+
+    <div class="container navbar">
+
+        <a href="/" class="brand">
+
+            <div class="logo">
+                ATSBV
+            </div>
+
+            <div class="school-name">
+
+                <h1>
+                    ATSBV
+                </h1>
+
+                <p>
+                    Official School Website
+                </p>
+
+            </div>
+
+        </a>
+
+
+        <nav>
+
+            <a href="/">Home</a>
+            <a href="/about">About</a>
+            <a href="/academics">Academics</a>
+            <a href="/facilities">Facilities</a>
+            <a href="/faculty">Faculty</a>
+            <a href="/achievements">Achievements</a>
+            <a href="/notices">Notices</a>
+            <a href="/gallery">Gallery</a>
+            <a href="/contact">Contact</a>
+
+            <a href="/teacher-login" class="teacher-login">
+                Teacher Login
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+<section class="hero">
+
+    <div class="hero-overlay">
+
+        <div class="hero-content">
+
+            <p class="hero-small">
+                OUR FACULTY
+            </p>
+
+            <h2>
+                Meet Our<br>
+                Teaching Faculty
+            </h2>
+
+            <p>
+                Dedicated educators working to support every
+                student's learning journey.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="section">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <p>
+                TEACHING STAFF
+            </p>
+
+            <h2>
+                Our Teachers
+            </h2>
+
+        </div>
+
+
+        {% if teachers %}
+
+            <div class="dashboard-grid">
+
+                {% for teacher in teachers %}
+
+                    <div class="dashboard-card">
+
+                        <div class="dashboard-card-icon">
+                            👩‍🏫
+                        </div>
+
+
+                        <h3>
+                            {{ teacher['name'] }}
+                        </h3>
+
+
+                        {% if teacher['subject'] %}
+
+                            <p>
+                                <strong>
+                                    Subject:
+                                </strong>
+
+                                {{ teacher['subject'] }}
+                            </p>
+
+                        {% endif %}
+
+
+                        {% if teacher['assigned_class'] %}
+
+                            <p>
+                                <strong>
+                                    Classes:
+                                </strong>
+
+                                {{ teacher['assigned_class'] }}
+                            </p>
+
+                        {% endif %}
+
+
+                        {% if teacher['class_teacher_of'] %}
+
+                            <p>
+                                <strong>
+                                    Class Teacher:
+                                </strong>
+
+                                {{ teacher['class_teacher_of'] }}
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="welcome-card">
+
+                <div class="card-icon">
+                    👩‍🏫
+                </div>
+
+                <h3>
+                    Faculty Information
+                </h3>
+
+                <p>
+                    Teacher information will appear here once
+                    teacher accounts are added through the
+                    Admin Dashboard.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<footer>
+
+    <div class="container footer-grid">
+
+        <div>
+
+            <h3>
+                ATSBV
+            </h3>
+
+            <p>
+                Official school website.
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <h3>
+                Quick Links
+            </h3>
+
+            <a href="/">Home</a>
+            <a href="/academics">Academics</a>
+            <a href="/facilities">Facilities</a>
+            <a href="/contact">Contact</a>
+
+        </div>
+
+
+        <div>
+
+            <h3>
+                Faculty
+            </h3>
+
+            <p>
+                Teaching • Guidance • Excellence
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="copyright">
+
+        © 2026 ATSBV. All Rights Reserved.
+
+    </div>
+
+</footer>
+
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

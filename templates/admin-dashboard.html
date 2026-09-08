@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Admin Dashboard | ATSBV</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     HEADER
+===================================================== -->
+
+<header class="header">
+
+    <div class="container navbar">
+
+        <a
+            href="{{ url_for('home') }}"
+            class="brand"
+        >
+
+            <div class="logo">
+                ATSBV
+            </div>
+
+            <div class="school-name">
+
+                <h1>
+                    ATSBV
+                </h1>
+
+                <p>
+                    Admin Portal
+                </p>
+
+            </div>
+
+        </a>
+
+
+        <nav>
+
+            <a href="{{ url_for('home') }}">
+                Website
+            </a>
+
+            <a
+                href="{{ url_for('logout') }}"
+                class="teacher-login"
+            >
+                Logout
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+
+<!-- =====================================================
+     ADMIN DASHBOARD
+===================================================== -->
+
+<section class="section">
+
+    <div class="container">
+
+
+        <!-- =================================================
+             PAGE HEADING
+        ================================================== -->
+
+        <div class="section-heading">
+
+            <p>
+                ADMINISTRATION
+            </p>
+
+            <h2>
+                Admin Dashboard
+            </h2>
+
+            <p
+                style="
+                    color:#777;
+                    letter-spacing:0;
+                    margin-top:10px;
+                "
+            >
+                Manage the official ATSBV school website.
+            </p>
+
+        </div>
+
+
+
+        <!-- =================================================
+             DASHBOARD GRID
+        ================================================== -->
+
+        <div class="dashboard-grid">
+
+
+
+            <!-- =================================================
+                 TEACHERS
+            ================================================== -->
+
+            <a
+                href="{{ url_for('manage_teachers') }}"
+                class="dashboard-card-link"
+            >
+
+                <div class="dashboard-card">
+
+                    <div class="dashboard-card-icon">
+                        👩‍🏫
+                    </div>
+
+                    <h3>
+                        Teachers
+                    </h3>
+
+                    <p>
+                        Add, manage and update
+                        teacher accounts.
+                    </p>
+
+                    <span class="dashboard-card-arrow">
+                        Manage →
+                    </span>
+
+                </div>
+
+            </a>
+
+
+
+            <!-- =================================================
+                 CLASSES
+            ================================================== -->
+
+            <a
+                href="{{ url_for('manage_classes') }}"
+                class="dashboard-card-link"
+            >
+
+                <div class="dashboard-card">
+
+                    <div class="dashboard-card-icon">
+                        🏫
+                    </div>
+
+                    <h3>
+                        Classes
+                    </h3>
+
+                    <p>
+                        Manage classes and
+                        their sections.
+                    </p>
+
+                    <span class="dashboard-card-arrow">
+                        Manage →
+                    </span>
+
+                </div>
+
+            </a>
+
+
+
+            <!-- =================================================
+                 TIMETABLE
+            ================================================== -->
+
+            <a
+                href="{{ url_for('manage_timetable') }}"
+                class="dashboard-card-link"
+            >
+
+                <div class="dashboard-card">
+
+                    <div class="dashboard-card-icon">
+                        📅
+                    </div>
+
+                    <h3>
+                        Timetable
+                    </h3>
+
+                    <p>
+                        Manage the school's
+                        8-period timetable.
+                    </p>
+
+                    <span class="dashboard-card-arrow">
+                        Manage →
+                    </span>
+
+                </div>
+
+            </a>
+
+
+
+            <!-- =================================================
+                 NOTICES
+            ================================================== -->
+
+            <a
+                href="{{ url_for('manage_notices') }}"
+                class="dashboard-card-link"
+            >
+
+                <div class="dashboard-card">
+
+                    <div class="dashboard-card-icon">
+                        📢
+                    </div>
+
+                    <h3>
+                        Notices
+                    </h3>
+
+                    <p>
+                        Publish and manage
+                        official school notices.
+                    </p>
+
+                    <span class="dashboard-card-arrow">
+                        Manage →
+                    </span>
+
+                </div>
+
+            </a>
+
+
+
+            <!-- =================================================
+                 GALLERY
+            ================================================== -->
+
+            <a
+                href="{{ url_for('manage_gallery') }}"
+                class="dashboard-card-link"
+            >
+
+                <div class="dashboard-card">
+
+                    <div class="dashboard-card-icon">
+                        🖼️
+                    </div>
+
+                    <h3>
+                        Gallery
+                    </h3>
+
+                    <p>
+                        Manage school photos,
+                        events and albums.
+                    </p>
+
+                    <span class="dashboard-card-arrow">
+                        Manage →
+                    </span>
+
+                </div>
+
+            </a>
+
+
+
+            <!-- =================================================
+                 ACHIEVEMENTS
+            ================================================== -->
+
+            <a
+                href="{{ url_for('manage_achievements') }}"
+                class="dashboard-card-link"
+            >
+
+                <div class="dashboard-card">
+
+                    <div class="dashboard-card-icon">
+                        🏆
+                    </div>
+
+                    <h3>
+                        Achievements
+                    </h3>
+
+                    <p>
+                        Manage school achievements
+                        and awards.
+                    </p>
+
+                    <span class="dashboard-card-arrow">
+                        Manage →
+                    </span>
+
+                </div>
+
+            </a>
+
+
+
+            <!-- =================================================
+                 FACILITIES
+            ================================================== -->
+
+            <a
+                href="{{ url_for('manage_facilities') }}"
+                class="dashboard-card-link"
+            >
+
+                <div class="dashboard-card">
+
+                    <div class="dashboard-card-icon">
+                        🏢
+                    </div>
+
+                    <h3>
+                        Facilities
+                    </h3>
+
+                    <p>
+                        Manage campus facilities
+                        and infrastructure.
+                    </p>
+
+                    <span class="dashboard-card-arrow">
+                        Manage →
+                    </span>
+
+                </div>
+
+            </a>
+
+
+
+            <!-- =================================================
+                 SCHOOL INFORMATION
+            ================================================== -->
+
+            <a
+                href="{{ url_for('manage_school_info') }}"
+                class="dashboard-card-link"
+            >
+
+                <div class="dashboard-card">
+
+                    <div class="dashboard-card-icon">
+                        🏫
+                    </div>
+
+                    <h3>
+                        School Information
+                    </h3>
+
+                    <p>
+                        Manage official school
+                        information.
+                    </p>
+
+                    <span class="dashboard-card-arrow">
+                        Manage →
+                    </span>
+
+                </div>
+
+            </a>
+
+
+
+            <!-- =================================================
+                 PRINCIPAL'S MESSAGE
+            ================================================== -->
+
+            <a
+                href="{{ url_for('manage_principal') }}"
+                class="dashboard-card-link"
+            >
+
+                <div class="dashboard-card">
+
+                    <div class="dashboard-card-icon">
+                        🧑‍💼
+                    </div>
+
+                    <h3>
+                        Principal's Message
+                    </h3>
+
+                    <p>
+                        Update the Principal's
+                        official message.
+                    </p>
+
+                    <span class="dashboard-card-arrow">
+                        Manage →
+                    </span>
+
+                </div>
+
+            </a>
+
+
+
+            <!-- =================================================
+                 360° CAMPUS VIEW
+            ================================================== -->
+
+            <div class="dashboard-card disabled-card">
+
+                <div class="dashboard-card-icon">
+                    🌐
+                </div>
+
+                <h3>
+                    360° Campus View
+                </h3>
+
+                <p>
+                    Manage interactive
+                    360° campus views.
+                </p>
+
+                <span class="coming-soon">
+                    Coming Soon
+                </span>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 VIRTUAL SCHOOL TOUR
+            ================================================== -->
+
+            <div class="dashboard-card disabled-card">
+
+                <div class="dashboard-card-icon">
+                    🚶
+                </div>
+
+                <h3>
+                    Virtual School Tour
+                </h3>
+
+                <p>
+                    Manage the virtual
+                    school tour.
+                </p>
+
+                <span class="coming-soon">
+                    Coming Soon
+                </span>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =====================================================
+     FOOTER
+===================================================== -->
+
+<footer>
+
+    <div class="copyright">
+
+        © 2026 ATSBV.
+        Admin Portal.
+
+    </div>
+
+</footer>
+
+
+</body>
+
+</html>
