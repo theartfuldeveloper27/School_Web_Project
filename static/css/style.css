@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap");
+
 * {
     margin: 0;
     padding: 0;
@@ -9,10 +11,142 @@ html {
 }
 
 body {
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: "Inter", Arial, Helvetica, sans-serif;
     background: #ffffff;
     color: #333333;
     line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3,
+.school-name h1,
+.hero h2,
+.section-heading h2,
+.welcome-grid h3,
+.principal-message h2,
+.virtual-tour h2,
+.login-card h1,
+.form-card h1,
+.admin-page-header h1,
+.dashboard-header h1,
+.admin-welcome h2,
+.dashboard-card h3,
+.dashboard-security h3,
+.empty-state h2 {
+    font-family: "Sora", "Inter", Arial, sans-serif;
+    letter-spacing: -0.02em;
+}
+
+.hero-small,
+.section-label,
+.section-heading p {
+    font-family: "Inter", sans-serif;
+    text-transform: uppercase;
+}
+
+/* Scroll progress bar (added for script.js) */
+#scrollProgressBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, #e34a35, #f4a261);
+    z-index: 3000;
+    transition: width 0.1s ease-out;
+}
+
+/* Shiny animated gradient text for hero heading */
+.hero h2.shine-text {
+    background: linear-gradient(100deg, #222 30%, #e34a35 50%, #222 70%);
+    background-size: 220% auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: shineSweep 4.5s linear infinite;
+}
+@keyframes shineSweep {
+    0% { background-position: 0% 0; }
+    100% { background-position: -220% 0; }
+}
+
+/* Active nav link indicator */
+nav a.active {
+    color: #e34a35;
+}
+nav a.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -6px;
+    width: 100%;
+    height: 2px;
+    background: #e34a35;
+}
+
+/* Cursor-follow glow inside hero */
+.hero {
+    position: relative;
+    overflow: hidden;
+}
+.cursor-glow {
+    position: absolute;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(227, 74, 53, 0.18), transparent 70%);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.3s ease;
+    opacity: 0;
+    z-index: 0;
+}
+.hero:hover .cursor-glow {
+    opacity: 1;
+}
+.hero-overlay {
+    position: relative;
+    z-index: 1;
+}
+
+/* Page loader */
+#pageLoader {
+    position: fixed;
+    inset: 0;
+    background: #ffffff;
+    display: grid;
+    place-items: center;
+    z-index: 5000;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+#pageLoader.loaded {
+    opacity: 0;
+    visibility: hidden;
+}
+#pageLoader .loader-ring {
+    width: 46px;
+    height: 46px;
+    border: 4px solid #f3d9d4;
+    border-top-color: #e34a35;
+    border-radius: 50%;
+    animation: loaderSpin 0.8s linear infinite;
+}
+@keyframes loaderSpin {
+    to { transform: rotate(360deg); }
+}
+
+/* Magnetic buttons need this for smooth easing */
+.teacher-login,
+.admin-login,
+.admin-primary-button,
+.login-card button {
+    transition: transform 0.18s ease-out, background 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+/* Animated counters */
+.highlight-card p.counted {
+    font-variant-numeric: tabular-nums;
 }
 
 .container {
@@ -65,12 +199,18 @@ body {
     width: 58px;
     height: 58px;
     border-radius: 50%;
-    background: #e94b35;
+    background: linear-gradient(135deg, #e94b35, #d9362e);
     color: white;
     display: grid;
     place-items: center;
     font-weight: bold;
     font-size: 11px;
+    box-shadow: 0 8px 20px rgba(233, 75, 53, 0.35);
+    transition: transform 0.25s ease;
+}
+
+.brand:hover .logo {
+    transform: scale(1.06) rotate(-4deg);
 }
 
 .school-name h1 {
@@ -149,6 +289,7 @@ nav a:hover {
     color: #222;
     max-width: 750px;
     margin: 15px 0;
+    font-weight: 700;
 }
 
 .hero-content > p:last-child {
@@ -210,6 +351,13 @@ nav a:hover {
 .card-icon {
     font-size: 55px;
     margin-bottom: 15px;
+    display: inline-block;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.12));
+    transition: transform 0.3s ease;
+}
+
+.welcome-card:hover .card-icon {
+    transform: translateY(-4px) scale(1.05);
 }
 
 /* HIGHLIGHTS */
@@ -231,10 +379,23 @@ nav a:hover {
     text-align: center;
     border-radius: 18px;
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.highlight-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.09);
 }
 
 .highlight-card span {
     font-size: 38px;
+    display: inline-grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff4ed, #ffe4da);
+    box-shadow: 0 10px 22px rgba(227, 74, 53, 0.18);
 }
 
 .highlight-card h3 {
@@ -293,10 +454,24 @@ nav a:hover {
     padding: 35px 25px;
     border-radius: 18px;
     text-align: center;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
+}
+
+.facility-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
 }
 
 .facility-card span {
     font-size: 42px;
+    display: inline-grid;
+    place-items: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 24px;
+    background: radial-gradient(circle at 30% 30%, #fff8f3, #ffe9d9);
+    box-shadow: 0 10px 22px rgba(227, 74, 53, 0.14);
 }
 
 .facility-card h3 {
@@ -504,10 +679,11 @@ footer {
     height: 70px;
     margin: 0 auto 20px;
     border-radius: 50%;
-    background: #eff9f0;
+    background: radial-gradient(circle at 30% 30%, #eff9f0, #dcf0df);
     display: grid;
     place-items: center;
     font-size: 32px;
+    box-shadow: 0 10px 24px rgba(87, 148, 95, 0.22);
 }
 
 .login-card h1 {
@@ -682,6 +858,8 @@ footer {
 .empty-icon {
     font-size: 60px;
     margin-bottom: 20px;
+    display: inline-block;
+    filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.1));
 }
 
 .empty-state h2 {
@@ -875,7 +1053,7 @@ footer {
 
     border-radius: 18px;
 
-    background: #eff9f0;
+    background: radial-gradient(circle at 30% 30%, #eff9f0, #dcf0df);
 
     display: grid;
     place-items: center;
@@ -883,6 +1061,8 @@ footer {
     font-size: 34px;
 
     flex-shrink: 0;
+
+    box-shadow: 0 10px 24px rgba(87, 148, 95, 0.2);
 }
 
 
@@ -968,7 +1148,7 @@ footer {
 
     border-radius: 15px;
 
-    background: #eff9f0;
+    background: radial-gradient(circle at 30% 30%, #eff9f0, #dcf0df);
 
     display: grid;
     place-items: center;
@@ -976,6 +1156,13 @@ footer {
     font-size: 27px;
 
     margin-bottom: 18px;
+
+    box-shadow: 0 8px 18px rgba(87, 148, 95, 0.18);
+    transition: transform 0.25s ease;
+}
+
+.dashboard-card-link:hover .dashboard-card-icon {
+    transform: scale(1.08) rotate(-3deg);
 }
 
 
@@ -1054,6 +1241,14 @@ footer {
 
 .security-icon {
     font-size: 30px;
+    display: inline-grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: radial-gradient(circle at 30% 30%, #ffffff, #e3f3e5);
+    box-shadow: 0 8px 18px rgba(87, 148, 95, 0.16);
+    flex-shrink: 0;
 }
 
 

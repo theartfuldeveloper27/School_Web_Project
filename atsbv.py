@@ -5,7 +5,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
-app.secret_key = "CHANGE_THIS_TO_A_LONG_RANDOM_SECRET_KEY"
+app.secret_key = "vK7!qP2@xL9#nR4$zT8&bM6"  # Change this to a random secret key in production
 DATABASE = os.path.join(app.root_path, "school.db")
 
 DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]
