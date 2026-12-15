@@ -1,0 +1,16 @@
+ATSBV PostgreSQL migration package
+
+This package switches Flask database access from SQLite to Supabase PostgreSQL and stores gallery/principal images in the public `school-media` Supabase Storage bucket. The existing Supabase database must already contain the 12 ATSBV tables created earlier. This package does not migrate old school.db records; the agreed approach was a fresh database.
+
+Required environment variables (set in local .env and Vercel Project Settings):
+- DATABASE_URL (Supabase Transaction Pooler connection string)
+- SUPABASE_URL (https://<project-ref>.supabase.co)
+- SUPABASE_SECRET_KEY (server-side secret key; never expose in browser code)
+- SECRET_KEY (long random Flask session secret)
+- SUPABASE_STORAGE_BUCKET=school-media (optional; defaults to school-media)
+
+Do not commit or upload .env. Keep it in .gitignore.
+
+Initial accounts: run `python create_accounts.py` locally after installing requirements and adding .env. It prompts for admin/teacher IDs and passwords; no demo credentials are embedded.
+
+Before deployment: install requirements, run `python -m py_compile atsbv.py app.py create_accounts.py`, then run the app locally with valid environment variables and test public pages, admin/teacher login, CRUD operations, and image upload/delete. This package has passed Python syntax compilation, but a live Supabase/Vercel end-to-end test still requires the user's project credentials and deployment environment.

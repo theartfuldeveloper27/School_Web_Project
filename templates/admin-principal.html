@@ -64,7 +64,7 @@
                         Current photo:
                     </p>
                     <img
-                        src="{{ url_for('static', filename='uploads/principal/' ~ principal['photo_filename']) }}"
+                        src="{{ principal['photo_filename'] }}"
                         alt="Principal"
                         style="width:180px;height:220px;object-fit:cover;border-radius:14px;margin-bottom:20px;"
                     >

@@ -1,4 +1,3 @@
-
 .atsbv/
 .venv/
 venv/
@@ -7,3 +6,8 @@ __pycache__/
 .git/
 .env
 .env.*
+school.db
+
+# Local archives and backups
+*.zip
+atsbv_backup.py

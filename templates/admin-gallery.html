@@ -226,7 +226,7 @@
             <div class="dashboard-card">
 
                 <img
-                    src="{{ url_for('static', filename='uploads/gallery/' ~ item['image_filename']) }}"
+                    src="{{ item['image_filename'] }}"
                     alt="{{ item['title'] }}"
                     style="
                         width:100%;

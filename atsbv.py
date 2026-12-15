@@ -1,12 +1,31 @@
-from flask import Flask, render_template, request, redirect, url_for, session
-import sqlite3
 import os
+import uuid
+from pathlib import Path
+
+import psycopg
+from psycopg.rows import dict_row
+from supabase import create_client
+from dotenv import load_dotenv
+from flask import Flask, render_template, request, redirect, url_for, session
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
+load_dotenv()
+
 app = Flask(__name__)
-app.secret_key = "vK7!qP2@xL9#nR4$zT8&bM6"  # Change this to a random secret key in production
-DATABASE = os.path.join(app.root_path, "school.db")
+app.secret_key = os.environ.get("SECRET_KEY")
+if not app.secret_key:
+    raise RuntimeError("SECRET_KEY environment variable is missing")
+
+DATABASE_URL = os.environ.get("DATABASE_URL")
+SUPABASE_URL = os.environ.get("SUPABASE_URL")
+SUPABASE_SECRET_KEY = os.environ.get("SUPABASE_SECRET_KEY")
+STORAGE_BUCKET = os.environ.get("SUPABASE_STORAGE_BUCKET", "school-media")
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL environment variable is missing")
+if not SUPABASE_URL or not SUPABASE_SECRET_KEY:
+    raise RuntimeError("SUPABASE_URL or SUPABASE_SECRET_KEY environment variable is missing")
+supabase = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
 
 DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]
 PERIODS = list(range(1,9))
@@ -14,119 +33,34 @@ IMAGE_EXTENSIONS = {"png","jpg","jpeg","webp","gif"}
 PRINCIPAL_EXTENSIONS = {"png","jpg","jpeg","webp"}
 
 def get_db():
-    conn = sqlite3.connect(DATABASE)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-    return conn
+    return psycopg.connect(DATABASE_URL, row_factory=dict_row, prepare_threshold=None)
 
-def init_db():
-    conn = get_db()
-    conn.executescript("""
-    CREATE TABLE IF NOT EXISTS teachers(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        teacher_id TEXT UNIQUE NOT NULL,
-        name TEXT NOT NULL,
-        password TEXT NOT NULL,
-        subject TEXT DEFAULT '',
-        assigned_class TEXT DEFAULT '',
-        class_teacher_of TEXT DEFAULT ''
-    );
-    CREATE TABLE IF NOT EXISTS admins(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        admin_id TEXT UNIQUE NOT NULL,
-        name TEXT NOT NULL,
-        password TEXT NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS classes(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        class_name TEXT NOT NULL,
-        section TEXT NOT NULL,
-        UNIQUE(class_name,section)
-    );
-    CREATE TABLE IF NOT EXISTS teacher_subjects(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        teacher_id INTEGER NOT NULL,
-        subject TEXT NOT NULL,
-        FOREIGN KEY(teacher_id) REFERENCES teachers(id) ON DELETE CASCADE,
-        UNIQUE(teacher_id,subject)
-    );
-    CREATE TABLE IF NOT EXISTS teacher_classes(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        teacher_id INTEGER NOT NULL,
-        class_id INTEGER NOT NULL,
-        FOREIGN KEY(teacher_id) REFERENCES teachers(id) ON DELETE CASCADE,
-        FOREIGN KEY(class_id) REFERENCES classes(id) ON DELETE CASCADE,
-        UNIQUE(teacher_id,class_id)
-    );
-    CREATE TABLE IF NOT EXISTS timetable(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        class_id INTEGER NOT NULL,
-        teacher_id INTEGER NOT NULL,
-        subject TEXT NOT NULL,
-        day TEXT NOT NULL,
-        period INTEGER NOT NULL,
-        room TEXT DEFAULT '',
-        UNIQUE(class_id,day,period),
-        FOREIGN KEY(class_id) REFERENCES classes(id) ON DELETE CASCADE,
-        FOREIGN KEY(teacher_id) REFERENCES teachers(id) ON DELETE CASCADE
-    );
-    CREATE TABLE IF NOT EXISTS notices(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        title TEXT NOT NULL,
-        notice_date TEXT NOT NULL,
-        description TEXT NOT NULL,
-        important INTEGER DEFAULT 0,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );
-    CREATE TABLE IF NOT EXISTS gallery(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        title TEXT NOT NULL,
-        event_date TEXT DEFAULT '',
-        image_filename TEXT NOT NULL,
-        description TEXT DEFAULT '',
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );
-    CREATE TABLE IF NOT EXISTS achievements(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        title TEXT NOT NULL,
-        achievement_date TEXT DEFAULT '',
-        description TEXT DEFAULT '',
-        category TEXT DEFAULT '',
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );
-    CREATE TABLE IF NOT EXISTS facilities(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        description TEXT DEFAULT '',
-        category TEXT DEFAULT '',
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );
-    CREATE TABLE IF NOT EXISTS school_info(
-        id INTEGER PRIMARY KEY CHECK(id=1),
-        school_name TEXT NOT NULL DEFAULT 'ATSBV',
-        tagline TEXT DEFAULT '',
-        address TEXT DEFAULT '',
-        phone TEXT DEFAULT '',
-        email TEXT DEFAULT '',
-        about_text TEXT DEFAULT '',
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );
-    CREATE TABLE IF NOT EXISTS principal(
-        id INTEGER PRIMARY KEY CHECK(id=1),
-        name TEXT NOT NULL DEFAULT '',
-        designation TEXT DEFAULT 'Principal',
-        message TEXT DEFAULT '',
-        photo_filename TEXT,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );
-    """)
-    conn.execute("""INSERT OR IGNORE INTO school_info
-        (id,school_name,about_text) VALUES(1,'ATSBV',
-        'Official school information will be added here.')""")
-    conn.execute("""INSERT OR IGNORE INTO principal
-        (id,name,designation,message) VALUES(1,'','Principal','')""")
-    conn.commit()
-    conn.close()
+def upload_image(file_storage, folder):
+    original = secure_filename(file_storage.filename or "")
+    if not original:
+        raise ValueError("Invalid image filename")
+    ext = Path(original).suffix.lower()
+    object_path = f"{folder}/{uuid.uuid4().hex}{ext}"
+    content = file_storage.read()
+    if not content:
+        raise ValueError("The uploaded image is empty")
+    supabase.storage.from_(STORAGE_BUCKET).upload(
+        path=object_path, file=content,
+        file_options={"content-type": file_storage.mimetype or "application/octet-stream", "upsert": "false"}
+    )
+    return supabase.storage.from_(STORAGE_BUCKET).get_public_url(object_path)
+
+def delete_storage_image(public_url):
+    if not public_url:
+        return
+    marker = f"/storage/v1/object/public/{STORAGE_BUCKET}/"
+    if marker in public_url:
+        object_path = public_url.split(marker, 1)[1].split("?", 1)[0]
+        if object_path:
+            try:
+                supabase.storage.from_(STORAGE_BUCKET).remove([object_path])
+            except Exception:
+                app.logger.exception("Could not remove storage object %s", object_path)
 
 def admin_only():
     return session.get("user_type") == "admin"
@@ -156,9 +90,9 @@ def home():
     data={
         "school_info":conn.execute("SELECT * FROM school_info WHERE id=1").fetchone(),
         "principal":conn.execute("SELECT * FROM principal WHERE id=1").fetchone(),
-        "latest_notices":conn.execute("""SELECT * FROM notices ORDER BY important DESC,date(notice_date) DESC,id DESC LIMIT 5""").fetchall(),
-        "gallery_items":conn.execute("""SELECT * FROM gallery ORDER BY date(event_date) DESC,id DESC LIMIT 8""").fetchall(),
-        "achievements":conn.execute("""SELECT * FROM achievements ORDER BY date(achievement_date) DESC,id DESC LIMIT 6""").fetchall(),
+        "latest_notices":conn.execute("""SELECT * FROM notices ORDER BY important DESC,notice_date DESC,id DESC LIMIT 5""").fetchall(),
+        "gallery_items":conn.execute("""SELECT * FROM gallery ORDER BY event_date DESC,id DESC LIMIT 8""").fetchall(),
+        "achievements":conn.execute("""SELECT * FROM achievements ORDER BY achievement_date DESC,id DESC LIMIT 6""").fetchall(),
         "facilities":conn.execute("SELECT * FROM facilities ORDER BY category,name").fetchall()
     }
     conn.close()
@@ -189,19 +123,19 @@ def faculty():
 @app.route("/achievements")
 def achievements():
     conn=get_db(); rows=conn.execute("""SELECT * FROM achievements
-        ORDER BY date(achievement_date) DESC,id DESC""").fetchall(); conn.close()
+        ORDER BY achievement_date DESC,id DESC""").fetchall(); conn.close()
     return render_template("achievements.html",achievements=rows)
 
 @app.route("/notices")
 def notices():
     conn=get_db(); rows=conn.execute("""SELECT * FROM notices
-        ORDER BY important DESC,date(notice_date) DESC,id DESC""").fetchall(); conn.close()
+        ORDER BY important DESC,notice_date DESC,id DESC""").fetchall(); conn.close()
     return render_template("notices.html",notices=rows)
 
 @app.route("/gallery")
 def gallery():
     conn=get_db(); rows=conn.execute("""SELECT * FROM gallery
-        ORDER BY date(event_date) DESC,id DESC""").fetchall(); conn.close()
+        ORDER BY event_date DESC,id DESC""").fetchall(); conn.close()
     return render_template("gallery.html",gallery_items=rows)
 
 @app.route("/contact")
@@ -216,7 +150,7 @@ def teacher_login():
     if request.method=="POST":
         tid=request.form.get("teacher_id","").strip().upper()
         password=request.form.get("password","")
-        conn=get_db(); teacher=conn.execute("SELECT * FROM teachers WHERE teacher_id=?",(tid,)).fetchone(); conn.close()
+        conn=get_db(); teacher=conn.execute("SELECT * FROM teachers WHERE teacher_id=%s",(tid,)).fetchone(); conn.close()
         ok=False
         if teacher:
             try: ok=check_password_hash(teacher["password"],password)
@@ -231,15 +165,15 @@ def teacher_login():
 def teacher_dashboard():
     if not teacher_only(): return redirect(url_for("teacher_login"))
     conn=get_db(); tid=session.get("teacher_id")
-    teacher=conn.execute("SELECT * FROM teachers WHERE teacher_id=?",(tid,)).fetchone()
+    teacher=conn.execute("SELECT * FROM teachers WHERE teacher_id=%s",(tid,)).fetchone()
     if teacher is None:
         conn.close(); session.clear(); return redirect(url_for("teacher_login"))
-    subjects=conn.execute("SELECT subject FROM teacher_subjects WHERE teacher_id=? ORDER BY subject",(teacher["id"],)).fetchall()
+    subjects=conn.execute("SELECT subject FROM teacher_subjects WHERE teacher_id=%s ORDER BY subject",(teacher["id"],)).fetchall()
     classes=conn.execute("""SELECT c.class_name,c.section FROM teacher_classes tc
-        JOIN classes c ON tc.class_id=c.id WHERE tc.teacher_id=?
+        JOIN classes c ON tc.class_id=c.id WHERE tc.teacher_id=%s
         ORDER BY CAST(c.class_name AS INTEGER),c.section""",(teacher["id"],)).fetchall()
     timetable=conn.execute("""SELECT t.*,c.class_name,c.section FROM timetable t
-        JOIN classes c ON t.class_id=c.id WHERE t.teacher_id=?
+        JOIN classes c ON t.class_id=c.id WHERE t.teacher_id=%s
         ORDER BY CASE t.day WHEN 'Monday' THEN 1 WHEN 'Tuesday' THEN 2
         WHEN 'Wednesday' THEN 3 WHEN 'Thursday' THEN 4 WHEN 'Friday' THEN 5
         WHEN 'Saturday' THEN 6 ELSE 7 END,t.period""",(teacher["id"],)).fetchall()
@@ -254,7 +188,7 @@ def admin_login():
     if request.method=="POST":
         aid=request.form.get("admin_id","").strip().upper()
         password=request.form.get("password","")
-        conn=get_db(); admin=conn.execute("SELECT * FROM admins WHERE admin_id=?",(aid,)).fetchone(); conn.close()
+        conn=get_db(); admin=conn.execute("SELECT * FROM admins WHERE admin_id=%s",(aid,)).fetchone(); conn.close()
         ok=False
         if admin:
             try: ok=check_password_hash(admin["password"],password)
@@ -297,22 +231,22 @@ def add_teacher():
             return render_template("add-teacher.html",error="Teacher name and password are required.",classes=classes)
         assigned=""
         if class_ids:
-            q=",".join("?"*len(class_ids))
+            q=",".join(["%s"]*len(class_ids))
             selected=conn.execute(f"SELECT class_name,section FROM classes WHERE id IN ({q}) ORDER BY CAST(class_name AS INTEGER),section",tuple(class_ids)).fetchall()
             assigned=", ".join(f"{r['class_name']}-{r['section']}" for r in selected)
         try:
             cur=conn.execute("""INSERT INTO teachers
                 (teacher_id,name,password,subject,assigned_class,class_teacher_of)
-                VALUES(?,?,?,?,?,?)""",(next_teacher_id(conn),name,generate_password_hash(password),
+                VALUES(%s,%s,%s,%s,%s,%s) RETURNING id""", (next_teacher_id(conn),name,generate_password_hash(password),
                 ", ".join(subjects),assigned,cto))
-            dbid=cur.lastrowid
+            dbid=cur.fetchone()["id"]
             for subject in subjects:
-                conn.execute("INSERT OR IGNORE INTO teacher_subjects(teacher_id,subject) VALUES(?,?)",(dbid,subject))
+                conn.execute("INSERT INTO teacher_subjects(teacher_id,subject) VALUES(%s,%s) ON CONFLICT (teacher_id,subject) DO NOTHING",(dbid,subject))
             for cid in class_ids:
-                conn.execute("INSERT OR IGNORE INTO teacher_classes(teacher_id,class_id) VALUES(?,?)",(dbid,cid))
+                conn.execute("INSERT INTO teacher_classes(teacher_id,class_id) VALUES(%s,%s) ON CONFLICT (teacher_id,class_id) DO NOTHING",(dbid,cid))
             conn.commit(); conn.close()
             return redirect(url_for("manage_teachers"))
-        except sqlite3.IntegrityError:
+        except psycopg.IntegrityError:
             conn.rollback(); conn.close()
             return render_template("add-teacher.html",error="Could not create teacher account.",classes=classes)
     conn.close()
@@ -321,7 +255,7 @@ def add_teacher():
 @app.route("/admin/teachers/delete/<int:teacher_db_id>",methods=["POST"])
 def delete_teacher(teacher_db_id):
     if not admin_only(): return redirect(url_for("admin_login"))
-    conn=get_db(); conn.execute("DELETE FROM teachers WHERE id=?",(teacher_db_id,)); conn.commit(); conn.close()
+    conn=get_db(); conn.execute("DELETE FROM teachers WHERE id=%s",(teacher_db_id,)); conn.commit(); conn.close()
     return redirect(url_for("manage_teachers"))
 
 # ---------------- CLASSES ----------------
@@ -340,16 +274,16 @@ def add_class():
         if not cn or not sec: return render_template("add-class.html",error="Class and section are required.")
         conn=get_db()
         try:
-            conn.execute("INSERT INTO classes(class_name,section) VALUES(?,?)",(cn,sec)); conn.commit(); conn.close()
+            conn.execute("INSERT INTO classes(class_name,section) VALUES(%s,%s)",(cn,sec)); conn.commit(); conn.close()
             return redirect(url_for("manage_classes"))
-        except sqlite3.IntegrityError:
+        except psycopg.IntegrityError:
             conn.close(); return render_template("add-class.html",error="This class and section already exist.")
     return render_template("add-class.html")
 
 @app.route("/admin/classes/delete/<int:class_id>",methods=["POST"])
 def delete_class(class_id):
     if not admin_only(): return redirect(url_for("admin_login"))
-    conn=get_db(); conn.execute("DELETE FROM classes WHERE id=?",(class_id,)); conn.commit(); conn.close()
+    conn=get_db(); conn.execute("DELETE FROM classes WHERE id=%s",(class_id,)); conn.commit(); conn.close()
     return redirect(url_for("manage_classes"))
 
 # ---------------- TIMETABLE ----------------
@@ -378,13 +312,13 @@ def add_timetable():
     subject=request.form.get("subject","").strip(); day=request.form.get("day","").strip(); room=request.form.get("room","").strip()
     if not subject or day not in DAYS or period not in PERIODS: return redirect(url_for("manage_timetable"))
     conn=get_db()
-    busy=conn.execute("SELECT id FROM timetable WHERE teacher_id=? AND day=? AND period=?",(tid,day,period)).fetchone()
+    busy=conn.execute("SELECT id FROM timetable WHERE teacher_id=%s AND day=%s AND period=%s",(tid,day,period)).fetchone()
     if busy:
         conn.close(); return redirect(url_for("manage_timetable"))
     try:
-        conn.execute("INSERT INTO timetable(class_id,teacher_id,subject,day,period,room) VALUES(?,?,?,?,?,?)",(cid,tid,subject,day,period,room))
+        conn.execute("INSERT INTO timetable(class_id,teacher_id,subject,day,period,room) VALUES(%s,%s,%s,%s,%s,%s)",(cid,tid,subject,day,period,room))
         conn.commit()
-    except sqlite3.IntegrityError:
+    except psycopg.IntegrityError:
         conn.rollback()
     conn.close()
     return redirect(url_for("manage_timetable"))
@@ -392,7 +326,7 @@ def add_timetable():
 @app.route("/admin/timetable/delete/<int:entry_id>",methods=["POST"])
 def delete_timetable(entry_id):
     if not admin_only(): return redirect(url_for("admin_login"))
-    conn=get_db(); conn.execute("DELETE FROM timetable WHERE id=?",(entry_id,)); conn.commit(); conn.close()
+    conn=get_db(); conn.execute("DELETE FROM timetable WHERE id=%s",(entry_id,)); conn.commit(); conn.close()
     return redirect(url_for("manage_timetable"))
 
 # ---------------- NOTICES ----------------
@@ -400,7 +334,7 @@ def delete_timetable(entry_id):
 @app.route("/admin/notices")
 def manage_notices():
     if not admin_only(): return redirect(url_for("admin_login"))
-    conn=get_db(); rows=conn.execute("SELECT * FROM notices ORDER BY important DESC,date(notice_date) DESC,id DESC").fetchall(); conn.close()
+    conn=get_db(); rows=conn.execute("SELECT * FROM notices ORDER BY important DESC,notice_date DESC,id DESC").fetchall(); conn.close()
     return render_template("admin-notices.html",notices=rows)
 
 @app.route("/admin/notices/add",methods=["POST"])
@@ -409,13 +343,13 @@ def add_notice():
     title=request.form.get("title","").strip(); nd=request.form.get("notice_date","").strip()
     desc=request.form.get("description","").strip(); important=1 if request.form.get("important")=="1" else 0
     if not title or not nd or not desc: return redirect(url_for("manage_notices"))
-    conn=get_db(); conn.execute("INSERT INTO notices(title,notice_date,description,important) VALUES(?,?,?,?)",(title,nd,desc,important)); conn.commit(); conn.close()
+    conn=get_db(); conn.execute("INSERT INTO notices(title,notice_date,description,important) VALUES(%s,%s,%s,%s)",(title,nd,desc,important)); conn.commit(); conn.close()
     return redirect(url_for("manage_notices"))
 
 @app.route("/admin/notices/delete/<int:notice_id>",methods=["POST"])
 def delete_notice(notice_id):
     if not admin_only(): return redirect(url_for("admin_login"))
-    conn=get_db(); conn.execute("DELETE FROM notices WHERE id=?",(notice_id,)); conn.commit(); conn.close()
+    conn=get_db(); conn.execute("DELETE FROM notices WHERE id=%s",(notice_id,)); conn.commit(); conn.close()
     return redirect(url_for("manage_notices"))
 
 # ---------------- GALLERY ----------------
@@ -423,7 +357,7 @@ def delete_notice(notice_id):
 @app.route("/admin/gallery")
 def manage_gallery():
     if not admin_only(): return redirect(url_for("admin_login"))
-    conn=get_db(); rows=conn.execute("SELECT * FROM gallery ORDER BY date(event_date) DESC,id DESC").fetchall(); conn.close()
+    conn=get_db(); rows=conn.execute("SELECT * FROM gallery ORDER BY event_date DESC,id DESC").fetchall(); conn.close()
     return render_template("admin-gallery.html",gallery_items=rows)
 
 @app.route("/admin/gallery/add",methods=["POST"])
@@ -432,24 +366,27 @@ def add_gallery():
     title=request.form.get("title","").strip(); event_date=request.form.get("event_date","").strip()
     desc=request.form.get("description","").strip(); image=request.files.get("image")
     if not title or not image or not image.filename or not allowed(image.filename,IMAGE_EXTENSIONS): return redirect(url_for("manage_gallery"))
-    folder=os.path.join(app.root_path,"static","uploads","gallery"); os.makedirs(folder,exist_ok=True)
-    filename=secure_filename(image.filename)
-    if not filename: return redirect(url_for("manage_gallery"))
-    base,ext=os.path.splitext(filename); candidate=filename; n=1
-    while os.path.exists(os.path.join(folder,candidate)):
-        candidate=f"{base}_{n}{ext}"; n+=1
-    image.save(os.path.join(folder,candidate))
-    conn=get_db(); conn.execute("INSERT INTO gallery(title,event_date,image_filename,description) VALUES(?,?,?,?)",(title,event_date,candidate,desc)); conn.commit(); conn.close()
+    try:
+        image_url = upload_image(image, "gallery")
+    except Exception:
+        app.logger.exception("Gallery image upload failed")
+        return redirect(url_for("manage_gallery"))
+    conn=get_db()
+    try:
+        conn.execute("INSERT INTO gallery(title,event_date,image_filename,description) VALUES(%s,%s,%s,%s)",(title,event_date,image_url,desc))
+        conn.commit()
+    finally:
+        conn.close()
     return redirect(url_for("manage_gallery"))
 
 @app.route("/admin/gallery/delete/<int:gallery_id>",methods=["POST"])
 def delete_gallery(gallery_id):
     if not admin_only(): return redirect(url_for("admin_login"))
-    conn=get_db(); row=conn.execute("SELECT image_filename FROM gallery WHERE id=?",(gallery_id,)).fetchone()
+    conn=get_db()
+    row=conn.execute("SELECT image_filename FROM gallery WHERE id=%s",(gallery_id,)).fetchone()
     if row:
-        path=os.path.join(app.root_path,"static","uploads","gallery",row["image_filename"])
-        if os.path.isfile(path): os.remove(path)
-        conn.execute("DELETE FROM gallery WHERE id=?",(gallery_id,)); conn.commit()
+        conn.execute("DELETE FROM gallery WHERE id=%s",(gallery_id,)); conn.commit()
+        delete_storage_image(row["image_filename"])
     conn.close(); return redirect(url_for("manage_gallery"))
 
 # ---------------- ACHIEVEMENTS ----------------
@@ -464,12 +401,12 @@ def manage_achievements():
         desc=request.form.get("description","").strip()
         category=request.form.get("category","").strip()
         if not title:
-            rows=conn.execute("SELECT * FROM achievements ORDER BY date(achievement_date) DESC,id DESC").fetchall()
+            rows=conn.execute("SELECT * FROM achievements ORDER BY achievement_date DESC,id DESC").fetchall()
             conn.close()
             return render_template("admin-achievements.html",achievements=rows,error="Achievement title is required.")
-        conn.execute("INSERT INTO achievements(title,achievement_date,description,category) VALUES(?,?,?,?)",(title,ad,desc,category))
+        conn.execute("INSERT INTO achievements(title,achievement_date,description,category) VALUES(%s,%s,%s,%s)",(title,ad,desc,category))
         conn.commit()
-    rows=conn.execute("SELECT * FROM achievements ORDER BY date(achievement_date) DESC,id DESC").fetchall()
+    rows=conn.execute("SELECT * FROM achievements ORDER BY achievement_date DESC,id DESC").fetchall()
     conn.close()
     return render_template("admin-achievements.html",achievements=rows)
 
@@ -489,7 +426,7 @@ def add_achievement():
 
     conn = get_db()
     conn.execute(
-        "INSERT INTO achievements(title,achievement_date,description,category) VALUES(?,?,?,?)",
+        "INSERT INTO achievements(title,achievement_date,description,category) VALUES(%s,%s,%s,%s)",
         (title, achievement_date, description, category)
     )
     conn.commit()
@@ -500,7 +437,7 @@ def add_achievement():
 @app.route("/admin/achievements/delete/<int:achievement_id>",methods=["POST"])
 def delete_achievement(achievement_id):
     if not admin_only(): return redirect(url_for("admin_login"))
-    conn=get_db(); conn.execute("DELETE FROM achievements WHERE id=?",(achievement_id,)); conn.commit(); conn.close()
+    conn=get_db(); conn.execute("DELETE FROM achievements WHERE id=%s",(achievement_id,)); conn.commit(); conn.close()
     return redirect(url_for("manage_achievements"))
 
 # ---------------- FACILITIES ----------------
@@ -515,7 +452,7 @@ def manage_facilities():
             rows=conn.execute("SELECT * FROM facilities ORDER BY category,name").fetchall()
             conn.close()
             return render_template("admin-facilities.html",facilities=rows,error="Facility name is required.")
-        conn.execute("INSERT INTO facilities(name,description,category) VALUES(?,?,?)",(name,desc,category)); conn.commit()
+        conn.execute("INSERT INTO facilities(name,description,category) VALUES(%s,%s,%s)",(name,desc,category)); conn.commit()
     rows=conn.execute("SELECT * FROM facilities ORDER BY category,name").fetchall(); conn.close()
     return render_template("admin-facilities.html",facilities=rows)
 
@@ -534,7 +471,7 @@ def add_facility():
 
     conn = get_db()
     conn.execute(
-        "INSERT INTO facilities(name,description,category) VALUES(?,?,?)",
+        "INSERT INTO facilities(name,description,category) VALUES(%s,%s,%s)",
         (name, description, category)
     )
     conn.commit()
@@ -545,7 +482,7 @@ def add_facility():
 @app.route("/admin/facilities/delete/<int:facility_id>",methods=["POST"])
 def delete_facility(facility_id):
     if not admin_only(): return redirect(url_for("admin_login"))
-    conn=get_db(); conn.execute("DELETE FROM facilities WHERE id=?",(facility_id,)); conn.commit(); conn.close()
+    conn=get_db(); conn.execute("DELETE FROM facilities WHERE id=%s",(facility_id,)); conn.commit(); conn.close()
     return redirect(url_for("manage_facilities"))
 
 # ---------------- SCHOOL INFO ----------------
@@ -557,7 +494,7 @@ def manage_school_info():
     if request.method=="POST":
         values=[request.form.get(x,"").strip() for x in ["school_name","tagline","address","phone","email","about_text"]]
         if not values[0]: values[0]="ATSBV"
-        conn.execute("""UPDATE school_info SET school_name=?,tagline=?,address=?,phone=?,email=?,about_text=?,
+        conn.execute("""UPDATE school_info SET school_name=%s,tagline=%s,address=%s,phone=%s,email=%s,about_text=%s,
             updated_at=CURRENT_TIMESTAMP WHERE id=1""",tuple(values)); conn.commit()
     info=conn.execute("SELECT * FROM school_info WHERE id=1").fetchone(); conn.close()
     return render_template("admin-school-info.html",school_info=info)
@@ -574,18 +511,14 @@ def manage_principal():
         current=conn.execute("SELECT * FROM principal WHERE id=1").fetchone()
         photo=current["photo_filename"] if current else None
         if image and image.filename and allowed(image.filename,PRINCIPAL_EXTENSIONS):
-            folder=os.path.join(app.root_path,"static","uploads","principal"); os.makedirs(folder,exist_ok=True)
-            filename=secure_filename(image.filename)
-            if filename:
-                base,ext=os.path.splitext(filename); candidate=filename; n=1
-                while os.path.exists(os.path.join(folder,candidate)):
-                    candidate=f"{base}_{n}{ext}"; n+=1
-                image.save(os.path.join(folder,candidate))
+            try:
+                new_photo = upload_image(image, "principal")
                 if photo:
-                    old=os.path.join(folder,photo)
-                    if os.path.isfile(old): os.remove(old)
-                photo=candidate
-        conn.execute("""UPDATE principal SET name=?,designation=?,message=?,photo_filename=?,updated_at=CURRENT_TIMESTAMP WHERE id=1""",
+                    delete_storage_image(photo)
+                photo = new_photo
+            except Exception:
+                app.logger.exception("Principal photo upload failed")
+        conn.execute("""UPDATE principal SET name=%s,designation=%s,message=%s,photo_filename=%s,updated_at=CURRENT_TIMESTAMP WHERE id=1""",
                      (name,designation or "Principal",message,photo))
         conn.commit()
     principal=conn.execute("SELECT * FROM principal WHERE id=1").fetchone(); conn.close()
@@ -597,9 +530,6 @@ def manage_principal():
 def logout():
     session.clear()
     return redirect(url_for("home"))
-
-# Initialize on import so Flask/reloader also has all tables.
-init_db()
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0" , port=5000, debug=True)

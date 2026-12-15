@@ -408,10 +408,7 @@
             {% if principal and principal['photo_filename'] %}
 
             <img
-                src="{{ url_for(
-                    'static',
-                    filename='uploads/principal/' ~ principal['photo_filename']
-                ) }}"
+                src="{{ principal['photo_filename'] }}"
                 alt="{{ principal['name'] or 'Principal' }}"
                 style="
                     width:100%;
@@ -912,10 +909,7 @@
             <div class="dashboard-card">
 
                 <img
-                    src="{{ url_for(
-                        'static',
-                        filename='uploads/gallery/' ~ item['image_filename']
-                    ) }}"
+                    src="{{ item['image_filename'] }}"
                     alt="{{ item['title'] }}"
                     style="
                         width:100%;

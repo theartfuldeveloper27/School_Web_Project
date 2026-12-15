@@ -1,0 +1,12 @@
+.env
+.env.*
+.atsbv/
+.venv/
+venv/
+__pycache__/
+*.pyc
+school.db
+
+# Local archives and backups
+*.zip
+atsbv_backup.py

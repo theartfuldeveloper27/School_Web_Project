@@ -1,79 +1,39 @@
-import sqlite3
+"""Create initial ATSBV PostgreSQL accounts securely. Run once from the project root."""
+import os
+from getpass import getpass
+from dotenv import load_dotenv
+import psycopg
+from psycopg.rows import dict_row
 from werkzeug.security import generate_password_hash
 
-DATABASE = "school.db"
+load_dotenv()
+db_url = os.environ.get("DATABASE_URL")
+if not db_url:
+    raise SystemExit("DATABASE_URL is missing from your local .env")
 
+def prompt_account(kind):
+    print(f"\nCreate {kind} account")
+    account_id = input(f"{kind} ID: ").strip().upper()
+    name = input("Full name: ").strip()
+    password = getpass("Set a strong password: ")
+    confirm = getpass("Confirm password: ")
+    if not account_id or not name or len(password) < 12 or password != confirm:
+        raise SystemExit("Invalid details. Use matching passwords of at least 12 characters.")
+    return account_id, name, generate_password_hash(password)
 
-def get_db():
-    conn = sqlite3.connect(DATABASE)
-    conn.row_factory = sqlite3.Row
-    return conn
-
-
-conn = get_db()
-
-# =========================
-# ADMIN ACCOUNTS
-# =========================
-
-admin_accounts = [
-    ("ADM999", "Website Admin", "Admin@12345"),
-    ("ADM998", "School Principal", "Principal@12345")
-]
-
-for admin_id, name, password in admin_accounts:
-
-    try:
-        conn.execute(
-            """
-            INSERT INTO admins
-            (admin_id, name, password)
-            VALUES (?, ?, ?)
-            """,
-            (
-                admin_id,
-                name,
-                generate_password_hash(password)
-            )
-        )
-
-        print(f"Created admin: {admin_id}")
-
-    except sqlite3.IntegrityError:
-        print(f"{admin_id} already exists.")
-
-
-# =========================
-# TEST TEACHER
-# =========================
-
-try:
-
-    conn.execute(
-        """
-        INSERT INTO teachers
-        (teacher_id, name, password, subject,
-         assigned_class, class_teacher_of)
-        VALUES (?, ?, ?, ?, ?, ?)
-        """,
-        (
-            "TSL101",
-            "Test Teacher",
-            generate_password_hash("Teacher@12345"),
-            "Computer Science",
-            "Class 10",
-            "Class 10"
-        )
-    )
-
-    print("Created teacher: TSL101")
-
-except sqlite3.IntegrityError:
-
-    print("TSL101 already exists.")
-
-
-conn.commit()
-conn.close()
-
-print("\nAccount setup complete.")
+with psycopg.connect(db_url, row_factory=dict_row, prepare_threshold=None) as conn:
+    while True:
+        choice = input("\nCreate (A)dmin, (T)eacher, or (Q)uit? ").strip().lower()
+        if choice == "q":
+            break
+        if choice == "a":
+            aid, name, hashed = prompt_account("Admin")
+            conn.execute("INSERT INTO admins(admin_id,name,password) VALUES(%s,%s,%s) ON CONFLICT (admin_id) DO NOTHING", (aid,name,hashed))
+        elif choice == "t":
+            tid, name, hashed = prompt_account("Teacher")
+            conn.execute("INSERT INTO teachers(teacher_id,name,password) VALUES(%s,%s,%s) ON CONFLICT (teacher_id) DO NOTHING", (tid,name,hashed))
+        else:
+            print("Choose A, T, or Q.")
+            continue
+        conn.commit()
+        print("Account saved (or ID already existed).")
