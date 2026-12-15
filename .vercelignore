@@ -1,0 +1,9 @@
+
+.atsbv/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.git/
+.env
+.env.*
