@@ -1,7 +1,9 @@
 import os
+import time
 import uuid
 from pathlib import Path
 
+import httpx
 import psycopg
 from psycopg.rows import dict_row
 from supabase import create_client
@@ -35,6 +37,25 @@ PRINCIPAL_EXTENSIONS = {"png","jpg","jpeg","webp"}
 def get_db():
     return psycopg.connect(DATABASE_URL, row_factory=dict_row, prepare_threshold=None)
 
+def _storage_headers(content_type=None):
+    h = {"apikey": SUPABASE_SECRET_KEY, "Authorization": f"Bearer {SUPABASE_SECRET_KEY}"}
+    if content_type:
+        h["Content-Type"] = content_type
+    return h
+
+def _storage_request(method, url, **kwargs):
+    # Serverless par purane connection fail ho jate hain, isliye har baar naya client + retry
+    last_exc = None
+    for attempt in range(3):
+        try:
+            with httpx.Client(timeout=30, http2=False) as client:
+                return client.request(method, url, **kwargs)
+        except (httpx.ConnectError, httpx.ConnectTimeout, httpx.ReadError, httpx.RemoteProtocolError) as e:
+            last_exc = e
+            app.logger.warning("Storage request attempt %s failed: %s", attempt + 1, e)
+            time.sleep(0.6 * (attempt + 1))
+    raise last_exc
+
 def upload_image(file_storage, folder):
     original = secure_filename(file_storage.filename or "")
     if not original:
@@ -44,11 +65,16 @@ def upload_image(file_storage, folder):
     content = file_storage.read()
     if not content:
         raise ValueError("The uploaded image is empty")
-    supabase.storage.from_(STORAGE_BUCKET).upload(
-        path=object_path, file=content,
-        file_options={"content-type": file_storage.mimetype or "application/octet-stream", "upsert": "false"}
+    base = SUPABASE_URL.rstrip("/")
+    resp = _storage_request(
+        "POST",
+        f"{base}/storage/v1/object/{STORAGE_BUCKET}/{object_path}",
+        content=content,
+        headers=_storage_headers(file_storage.mimetype or "application/octet-stream"),
     )
-    return supabase.storage.from_(STORAGE_BUCKET).get_public_url(object_path)
+    if resp.status_code not in (200, 201):
+        raise RuntimeError(f"Supabase upload error {resp.status_code}: {resp.text[:200]}")
+    return f"{base}/storage/v1/object/public/{STORAGE_BUCKET}/{object_path}"
 
 def delete_storage_image(public_url):
     if not public_url:
@@ -58,7 +84,12 @@ def delete_storage_image(public_url):
         object_path = public_url.split(marker, 1)[1].split("?", 1)[0]
         if object_path:
             try:
-                supabase.storage.from_(STORAGE_BUCKET).remove([object_path])
+                _storage_request(
+                    "DELETE",
+                    f"{SUPABASE_URL.rstrip('/')}/storage/v1/object/{STORAGE_BUCKET}",
+                    json={"prefixes": [object_path]},
+                    headers=_storage_headers("application/json"),
+                )
             except Exception:
                 app.logger.exception("Could not remove storage object %s", object_path)
 
