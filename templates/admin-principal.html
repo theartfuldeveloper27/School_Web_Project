@@ -36,6 +36,12 @@
             </p>
         </div>
 
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, msg in messages %}
+            <div style="max-width:750px;margin:0 auto 18px;padding:12px 16px;border-radius:8px;color:#fff;background:{{ '#2e7d32' if category=='success' else '#c62828' }};">{{ msg }}</div>
+          {% endfor %}
+        {% endwith %}
+
         <div class="welcome-card">
 
             <form method="POST"

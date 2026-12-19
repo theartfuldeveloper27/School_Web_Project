@@ -6,7 +6,7 @@ import psycopg
 from psycopg.rows import dict_row
 from supabase import create_client
 from dotenv import load_dotenv
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, render_template, request, redirect, url_for, session, flash
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
@@ -505,23 +505,35 @@ def manage_school_info():
 def manage_principal():
     if not admin_only(): return redirect(url_for("admin_login"))
     conn=get_db()
-    if request.method=="POST":
-        name=request.form.get("name","").strip(); designation=request.form.get("designation","").strip()
-        message=request.form.get("message","").strip(); image=request.files.get("photo")
-        current=conn.execute("SELECT * FROM principal WHERE id=1").fetchone()
-        photo=current["photo_filename"] if current else None
-        if image and image.filename and allowed(image.filename,PRINCIPAL_EXTENSIONS):
-            try:
-                new_photo = upload_image(image, "principal")
-                if photo:
-                    delete_storage_image(photo)
-                photo = new_photo
-            except Exception:
-                app.logger.exception("Principal photo upload failed")
-        conn.execute("""UPDATE principal SET name=%s,designation=%s,message=%s,photo_filename=%s,updated_at=CURRENT_TIMESTAMP WHERE id=1""",
-                     (name,designation or "Principal",message,photo))
+    try:
+        # Fresh database me id=1 wali row nahi hoti, isliye pehle bana lo
+        conn.execute("INSERT INTO principal(id) VALUES(1) ON CONFLICT (id) DO NOTHING")
         conn.commit()
-    principal=conn.execute("SELECT * FROM principal WHERE id=1").fetchone(); conn.close()
+        if request.method=="POST":
+            name=request.form.get("name","").strip(); designation=request.form.get("designation","").strip()
+            message=request.form.get("message","").strip(); image=request.files.get("photo")
+            current=conn.execute("SELECT * FROM principal WHERE id=1").fetchone()
+            photo=current["photo_filename"] if current else None
+            if image and image.filename:
+                if not allowed(image.filename,PRINCIPAL_EXTENSIONS):
+                    flash("Photo sirf PNG, JPG, JPEG ya WEBP format me honi chahiye.","error")
+                else:
+                    try:
+                        new_photo = upload_image(image, "principal")
+                        if photo:
+                            delete_storage_image(photo)
+                        photo = new_photo
+                        flash("Photo upload ho gayi.","success")
+                    except Exception as e:
+                        app.logger.exception("Principal photo upload failed")
+                        flash(f"Photo upload fail hui: {e}","error")
+            conn.execute("""UPDATE principal SET name=%s,designation=%s,message=%s,photo_filename=%s,updated_at=CURRENT_TIMESTAMP WHERE id=1""",
+                         (name,designation or "Principal",message,photo))
+            conn.commit()
+            return redirect(url_for("manage_principal"))
+        principal=conn.execute("SELECT * FROM principal WHERE id=1").fetchone()
+    finally:
+        conn.close()
     return render_template("admin-principal.html",principal=principal)
 
 # ---------------- LOGOUT ----------------
