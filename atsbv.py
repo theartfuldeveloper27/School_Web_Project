@@ -1,4 +1,5 @@
 import os
+import socket
 import time
 import uuid
 from pathlib import Path
@@ -20,8 +21,8 @@ if not app.secret_key:
     raise RuntimeError("SECRET_KEY environment variable is missing")
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
-SUPABASE_URL = os.environ.get("SUPABASE_URL")
-SUPABASE_SECRET_KEY = os.environ.get("SUPABASE_SECRET_KEY")
+SUPABASE_URL = (os.environ.get("SUPABASE_URL") or "").strip()
+SUPABASE_SECRET_KEY = (os.environ.get("SUPABASE_SECRET_KEY") or "").strip()
 STORAGE_BUCKET = os.environ.get("SUPABASE_STORAGE_BUCKET", "school-media")
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL environment variable is missing")
@@ -44,16 +45,23 @@ def _storage_headers(content_type=None):
     return h
 
 def _storage_request(method, url, **kwargs):
-    # Serverless par purane connection fail ho jate hain, isliye har baar naya client + retry
+    # IPv4 force (local_address="0.0.0.0") + har baar naya client + retry
     last_exc = None
     for attempt in range(3):
         try:
-            with httpx.Client(timeout=30, http2=False) as client:
+            transport = httpx.HTTPTransport(local_address="0.0.0.0", retries=1)
+            with httpx.Client(transport=transport, timeout=30) as client:
                 return client.request(method, url, **kwargs)
         except (httpx.ConnectError, httpx.ConnectTimeout, httpx.ReadError, httpx.RemoteProtocolError) as e:
             last_exc = e
             app.logger.warning("Storage request attempt %s failed: %s", attempt + 1, e)
             time.sleep(0.6 * (attempt + 1))
+    try:
+        host = httpx.URL(url).host
+        app.logger.error("DNS check for %s: %s", host,
+                         sorted({ai[4][0] for ai in socket.getaddrinfo(host, 443)}))
+    except Exception as dns_err:
+        app.logger.error("DNS check failed: %s", dns_err)
     raise last_exc
 
 def upload_image(file_storage, folder):
