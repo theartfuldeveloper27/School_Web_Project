@@ -1,15 +1,14 @@
+import io
 import os
-import socket
 import time
 import uuid
 from pathlib import Path
 
-import httpx
 import psycopg
 from psycopg.rows import dict_row
 from supabase import create_client
 from dotenv import load_dotenv
-from flask import Flask, render_template, request, redirect, url_for, session, flash
+from flask import Flask, render_template, request, redirect, url_for, session, flash, Response, abort
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
@@ -38,68 +37,81 @@ PRINCIPAL_EXTENSIONS = {"png","jpg","jpeg","webp"}
 def get_db():
     return psycopg.connect(DATABASE_URL, row_factory=dict_row, prepare_threshold=None)
 
-def _storage_headers(content_type=None):
-    h = {"apikey": SUPABASE_SECRET_KEY, "Authorization": f"Bearer {SUPABASE_SECRET_KEY}"}
-    if content_type:
-        h["Content-Type"] = content_type
-    return h
+ALLOWED_MEDIA_TYPES = {".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".gif":"image/gif"}
 
-def _storage_request(method, url, **kwargs):
-    # IPv4 force (local_address="0.0.0.0") + har baar naya client + retry
-    last_exc = None
-    for attempt in range(3):
-        try:
-            transport = httpx.HTTPTransport(local_address="0.0.0.0", retries=1)
-            with httpx.Client(transport=transport, timeout=30) as client:
-                return client.request(method, url, **kwargs)
-        except (httpx.ConnectError, httpx.ConnectTimeout, httpx.ReadError, httpx.RemoteProtocolError) as e:
-            last_exc = e
-            app.logger.warning("Storage request attempt %s failed: %s", attempt + 1, e)
-            time.sleep(0.6 * (attempt + 1))
+def optimize_image(content, ext, max_side=1400):
+    """Badi photo ko chhota WEBP bana do. Fail ho to original hi use hoga."""
+    if ext == ".gif":
+        return content, ext
     try:
-        host = httpx.URL(url).host
-        app.logger.error("DNS check for %s: %s", host,
-                         sorted({ai[4][0] for ai in socket.getaddrinfo(host, 443)}))
-    except Exception as dns_err:
-        app.logger.error("DNS check failed: %s", dns_err)
-    raise last_exc
+        from PIL import Image, ImageOps
+        img = Image.open(io.BytesIO(content))
+        img = ImageOps.exif_transpose(img)
+        if img.mode not in ("RGB", "RGBA"):
+            img = img.convert("RGBA" if (img.mode in ("LA", "P") or "transparency" in img.info) else "RGB")
+        img.thumbnail((max_side, max_side))
+        out = io.BytesIO()
+        img.save(out, "WEBP", quality=82, method=4)
+        data = out.getvalue()
+        if len(data) < len(content):
+            return data, ".webp"
+    except Exception:
+        app.logger.exception("Image optimization skipped")
+    return content, ext
 
 def upload_image(file_storage, folder):
+    """Image ko database (media table) me save karta hai aur /media/<id> link lautata hai."""
     original = secure_filename(file_storage.filename or "")
     if not original:
         raise ValueError("Invalid image filename")
     ext = Path(original).suffix.lower()
-    object_path = f"{folder}/{uuid.uuid4().hex}{ext}"
+    if ext not in ALLOWED_MEDIA_TYPES:
+        raise ValueError("Unsupported image type")
     content = file_storage.read()
     if not content:
         raise ValueError("The uploaded image is empty")
-    base = SUPABASE_URL.rstrip("/")
-    resp = _storage_request(
-        "POST",
-        f"{base}/storage/v1/object/{STORAGE_BUCKET}/{object_path}",
-        content=content,
-        headers=_storage_headers(file_storage.mimetype or "application/octet-stream"),
-    )
-    if resp.status_code not in (200, 201):
-        raise RuntimeError(f"Supabase upload error {resp.status_code}: {resp.text[:200]}")
-    return f"{base}/storage/v1/object/public/{STORAGE_BUCKET}/{object_path}"
+    content, ext = optimize_image(content, ext)
+    media_id = f"{folder}-{uuid.uuid4().hex}"
+    conn = get_db()
+    try:
+        conn.execute("""CREATE TABLE IF NOT EXISTS media (
+            id TEXT PRIMARY KEY,
+            content_type TEXT NOT NULL,
+            data BYTEA NOT NULL,
+            created_at TIMESTAMPTZ DEFAULT now())""")
+        conn.execute("INSERT INTO media(id,content_type,data) VALUES(%s,%s,%s)",
+                     (media_id, ALLOWED_MEDIA_TYPES[ext], content))
+        conn.commit()
+    finally:
+        conn.close()
+    return f"/media/{media_id}"
 
 def delete_storage_image(public_url):
-    if not public_url:
+    if not public_url or not public_url.startswith("/media/"):
         return
-    marker = f"/storage/v1/object/public/{STORAGE_BUCKET}/"
-    if marker in public_url:
-        object_path = public_url.split(marker, 1)[1].split("?", 1)[0]
-        if object_path:
-            try:
-                _storage_request(
-                    "DELETE",
-                    f"{SUPABASE_URL.rstrip('/')}/storage/v1/object/{STORAGE_BUCKET}",
-                    json={"prefixes": [object_path]},
-                    headers=_storage_headers("application/json"),
-                )
-            except Exception:
-                app.logger.exception("Could not remove storage object %s", object_path)
+    media_id = public_url.split("/media/", 1)[1].split("?", 1)[0]
+    try:
+        conn = get_db()
+        try:
+            conn.execute("DELETE FROM media WHERE id=%s", (media_id,))
+            conn.commit()
+        finally:
+            conn.close()
+    except Exception:
+        app.logger.exception("Could not remove media %s", media_id)
+
+@app.route("/media/<media_id>")
+def media(media_id):
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT content_type,data FROM media WHERE id=%s", (media_id,)).fetchone()
+    finally:
+        conn.close()
+    if not row:
+        abort(404)
+    return Response(bytes(row["data"]), mimetype=row["content_type"], headers={
+        "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
+        "X-Content-Type-Options": "nosniff"})
 
 def admin_only():
     return session.get("user_type") == "admin"
