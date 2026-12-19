@@ -1,0 +1,51 @@
+{% set ep = request.endpoint %}
+{% set sname = site_info['school_name'] if site_info and site_info['school_name'] else 'Acharya Tulsi Sarvodaya Bal Vidyalaya' %}
+<div class="top-bar">
+    <div class="container">
+        <span>Welcome to {{ sname }}</span>
+        <div class="top-contact">
+            {% if site_info and site_info['phone'] %}<span>📞 {{ site_info['phone'] }}</span>{% endif %}
+            {% if site_info and site_info['email'] %}<span>✉️ {{ site_info['email'] }}</span>{% endif %}
+        </div>
+    </div>
+</div>
+
+<header class="header">
+    <div class="container navbar">
+
+        <a href="{{ url_for('home') }}" class="brand">
+            <div class="logo">ATSBV</div>
+            <div class="school-name">
+                <h1>{{ sname }}</h1>
+                <p>{{ site_info['tagline'] if site_info and site_info['tagline'] else 'Excellence in Education' }}</p>
+            </div>
+        </a>
+
+        <input type="checkbox" id="navToggle" class="nav-checkbox" aria-label="Toggle menu">
+        <label for="navToggle" class="nav-toggle" aria-hidden="true"><span></span><span></span><span></span></label>
+
+        <nav aria-label="Main navigation">
+            <a href="{{ url_for('home') }}" class="{{ 'active' if ep == 'home' }}">Home</a>
+            <a href="{{ url_for('about') }}" class="{{ 'active' if ep == 'about' }}">About</a>
+            <a href="{{ url_for('academics') }}" class="{{ 'active' if ep == 'academics' }}">Academics</a>
+            <a href="{{ url_for('facilities') }}" class="{{ 'active' if ep == 'facilities' }}">Facilities</a>
+            <a href="{{ url_for('faculty') }}" class="{{ 'active' if ep == 'faculty' }}">Faculty</a>
+            <a href="{{ url_for('achievements') }}" class="{{ 'active' if ep == 'achievements' }}">Achievements</a>
+            <a href="{{ url_for('notices') }}" class="{{ 'active' if ep == 'notices' }}">Notices</a>
+            <a href="{{ url_for('gallery') }}" class="{{ 'active' if ep == 'gallery' }}">Gallery</a>
+            <a href="{{ url_for('contact') }}" class="{{ 'active' if ep == 'contact' }}">Contact</a>
+
+            <details class="login-menu">
+                <summary class="login-btn">
+                    Login
+                    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </summary>
+                <div class="login-dropdown">
+                    <a href="{{ url_for('teacher_login') }}">👩‍🏫 Teacher Login</a>
+                    <a href="{{ url_for('admin_login') }}">🛡️ Admin Login</a>
+                </div>
+            </details>
+        </nav>
+
+    </div>
+</header>

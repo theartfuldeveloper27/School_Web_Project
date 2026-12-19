@@ -113,6 +113,43 @@ def media(media_id):
         "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
         "X-Content-Type-Options": "nosniff"})
 
+PUBLIC_ENDPOINTS = {"home","about","academics","facilities","faculty","achievements","notices","gallery","contact"}
+HEADER_ENDPOINTS = PUBLIC_ENDPOINTS | {"teacher_login","admin_login"}
+_SITE_CACHE = {"t": 0.0, "v": None}
+
+def get_site_info():
+    """School name/phone/email for the shared header; cached 60 sec per server instance."""
+    now = time.time()
+    if _SITE_CACHE["v"] is not None and now - _SITE_CACHE["t"] < 60:
+        return _SITE_CACHE["v"]
+    try:
+        conn = get_db()
+        try:
+            row = conn.execute("SELECT school_name,tagline,phone,email FROM school_info WHERE id=1").fetchone()
+        finally:
+            conn.close()
+        if row:
+            _SITE_CACHE.update(t=now, v=row)
+        return row
+    except Exception:
+        app.logger.exception("Could not load site info")
+        return _SITE_CACHE["v"]
+
+@app.context_processor
+def inject_site_info():
+    if request.endpoint in HEADER_ENDPOINTS:
+        return {"site_info": get_site_info()}
+    return {}
+
+@app.after_request
+def add_cache_headers(resp):
+    # Public pages ko Vercel CDN 60 sec cache karega (login wale users ko hamesha fresh page)
+    if (request.method == "GET" and request.endpoint in PUBLIC_ENDPOINTS
+            and resp.status_code == 200 and not session.get("user_type")
+            and "Set-Cookie" not in resp.headers):
+        resp.headers["Cache-Control"] = "public, max-age=0, s-maxage=60, stale-while-revalidate=300"
+    return resp
+
 def admin_only():
     return session.get("user_type") == "admin"
 

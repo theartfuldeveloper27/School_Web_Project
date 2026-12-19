@@ -11,6 +11,9 @@
         {{ school_info['school_name'] if school_info else 'ATSBV' }}
     </title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
     <link
         rel="stylesheet"
         href="{{ url_for('static', filename='css/style.css') }}"
@@ -26,127 +29,7 @@
      TOP BAR
 ========================================================= -->
 
-<div class="top-bar">
-
-    <div class="container">
-
-        <span>
-            Welcome to
-            {{ school_info['school_name'] if school_info else 'ATSBV' }}
-        </span>
-
-        <div class="top-contact">
-
-            {% if school_info and school_info['phone'] %}
-                <span>
-                    📞 {{ school_info['phone'] }}
-                </span>
-            {% endif %}
-
-            {% if school_info and school_info['email'] %}
-                <span>
-                    ✉️ {{ school_info['email'] }}
-                </span>
-            {% endif %}
-
-        </div>
-
-    </div>
-
-</div>
-
-
-
-<!-- =========================================================
-     HEADER / NAVBAR
-========================================================= -->
-
-<header class="header">
-
-    <div class="container navbar">
-
-        <a href="/" class="brand">
-
-            <div class="logo">
-                ATSBV
-            </div>
-
-            <div class="school-name">
-
-                <h1>
-                    {{ school_info['school_name'] if school_info else 'ATSBV' }}
-                </h1>
-
-                <p>
-                    {{
-                        school_info['tagline']
-                        if school_info and school_info['tagline']
-                        else 'Official School Website'
-                    }}
-                </p>
-
-            </div>
-
-        </a>
-
-
-        <nav>
-
-            <a href="/">
-                Home
-            </a>
-
-            <a href="/about">
-                About
-            </a>
-
-            <a href="/academics">
-                Academics
-            </a>
-
-            <a href="/facilities">
-                Facilities
-            </a>
-
-            <a href="/faculty">
-                Faculty
-            </a>
-
-            <a href="/achievements">
-                Achievements
-            </a>
-
-            <a href="/notices">
-                Notices
-            </a>
-
-            <a href="/gallery">
-                Gallery
-            </a>
-
-            <a href="/contact">
-                Contact
-            </a>
-
-            <a
-                href="{{ url_for('teacher_login') }}"
-                class="teacher-login"
-            >
-                Teacher Login
-            </a>
-
-            <a
-                href="{{ url_for('admin_login') }}"
-                class="teacher-login"
-            >
-                Admin Login
-            </a>
-
-        </nav>
-
-    </div>
-
-</header>
+{% include "_header.html" %}
 
 
 
@@ -407,7 +290,7 @@
 
             {% if principal and principal['photo_filename'] %}
 
-            <img
+            <img loading="lazy" decoding="async"
                 src="{{ principal['photo_filename'] }}"
                 alt="{{ principal['name'] or 'Principal' }}"
                 style="
@@ -908,7 +791,7 @@
 
             <div class="dashboard-card">
 
-                <img
+                <img loading="lazy" decoding="async"
                     src="{{ item['image_filename'] }}"
                     alt="{{ item['title'] }}"
                     style="

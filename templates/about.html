@@ -4,38 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>About | {{ school_info['school_name'] if school_info else 'ATSBV' }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
 <body>
 
-<header class="header">
-    <div class="container navbar">
-
-        <a href="/" class="brand">
-            <div class="logo">ATSBV</div>
-
-            <div class="school-name">
-                <h1>{{ school_info['school_name'] if school_info else 'ATSBV' }}</h1>
-                <p>{{ school_info['tagline'] if school_info and school_info['tagline'] else 'Official School Website' }}</p>
-            </div>
-        </a>
-
-        <nav>
-            <a href="/">Home</a>
-            <a href="/about">About</a>
-            <a href="/academics">Academics</a>
-            <a href="/facilities">Facilities</a>
-            <a href="/faculty">Faculty</a>
-            <a href="/achievements">Achievements</a>
-            <a href="/notices">Notices</a>
-            <a href="/gallery">Gallery</a>
-            <a href="/contact">Contact</a>
-            <a href="/teacher-login" class="teacher-login">Teacher Login</a>
-        </nav>
-
-    </div>
-</header>
+{% include "_header.html" %}
 
 <section class="section">
     <div class="container">
@@ -80,7 +57,7 @@
         <div class="principal-photo">
 
             {% if principal['photo_filename'] %}
-                <img
+                <img loading="lazy" decoding="async"
                     src="{{ principal['photo_filename'] }}"
                     alt="{{ principal['name'] }}"
                     style="width:100%;height:400px;object-fit:cover;border-radius:24px;"
@@ -121,5 +98,6 @@
     </div>
 </footer>
 
+<script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
 </body>
 </html>

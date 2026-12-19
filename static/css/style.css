@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap");
-
 * {
     margin: 0;
     padding: 0;
@@ -44,110 +42,7 @@ h1, h2, h3,
     text-transform: uppercase;
 }
 
-/* Scroll progress bar (added for script.js) */
-#scrollProgressBar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 3px;
-    width: 0%;
-    background: linear-gradient(90deg, #e34a35, #f4a261);
-    z-index: 3000;
-    transition: width 0.1s ease-out;
-}
 
-/* Shiny animated gradient text for hero heading */
-.hero h2.shine-text {
-    background: linear-gradient(100deg, #222 30%, #e34a35 50%, #222 70%);
-    background-size: 220% auto;
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
-    animation: shineSweep 4.5s linear infinite;
-}
-@keyframes shineSweep {
-    0% { background-position: 0% 0; }
-    100% { background-position: -220% 0; }
-}
-
-/* Active nav link indicator */
-nav a.active {
-    color: #e34a35;
-}
-nav a.active::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: -6px;
-    width: 100%;
-    height: 2px;
-    background: #e34a35;
-}
-
-/* Cursor-follow glow inside hero */
-.hero {
-    position: relative;
-    overflow: hidden;
-}
-.cursor-glow {
-    position: absolute;
-    width: 380px;
-    height: 380px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(227, 74, 53, 0.18), transparent 70%);
-    pointer-events: none;
-    transform: translate(-50%, -50%);
-    transition: opacity 0.3s ease;
-    opacity: 0;
-    z-index: 0;
-}
-.hero:hover .cursor-glow {
-    opacity: 1;
-}
-.hero-overlay {
-    position: relative;
-    z-index: 1;
-}
-
-/* Page loader */
-#pageLoader {
-    position: fixed;
-    inset: 0;
-    background: #ffffff;
-    display: grid;
-    place-items: center;
-    z-index: 5000;
-    transition: opacity 0.4s ease, visibility 0.4s ease;
-}
-#pageLoader.loaded {
-    opacity: 0;
-    visibility: hidden;
-}
-#pageLoader .loader-ring {
-    width: 46px;
-    height: 46px;
-    border: 4px solid #f3d9d4;
-    border-top-color: #e34a35;
-    border-radius: 50%;
-    animation: loaderSpin 0.8s linear infinite;
-}
-@keyframes loaderSpin {
-    to { transform: rotate(360deg); }
-}
-
-/* Magnetic buttons need this for smooth easing */
-.teacher-login,
-.admin-login,
-.admin-primary-button,
-.login-card button {
-    transition: transform 0.18s ease-out, background 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
-}
-
-/* Animated counters */
-.highlight-card p.counted {
-    font-variant-numeric: tabular-nums;
-}
 
 .container {
     width: min(1200px, 92%);
@@ -1331,4 +1226,205 @@ footer {
     display: block;
     margin-top: 5px;
     font-size: 18px;
+}
+
+/* =====================================================================
+   v2 — header, login dropdown, mobile menu, animations (GPU friendly)
+===================================================================== */
+
+.top-contact { display: flex; gap: 18px; flex-wrap: wrap; }
+
+.header { transition: box-shadow .35s ease; }
+.header.is-scrolled { box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+.header.is-scrolled .navbar { min-height: 72px; }
+.navbar { transition: min-height .3s ease; }
+
+nav > a { position: relative; }
+nav > a::after {
+    content: ""; position: absolute; left: 0; bottom: -6px;
+    width: 100%; height: 2px; background: #e34a35;
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .3s ease;
+}
+nav > a:hover::after,
+nav > a.active::after { transform: scaleX(1); }
+nav > a.active { color: #e34a35; }
+
+/* hamburger (shown on tablet/mobile only) */
+.nav-checkbox { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.nav-toggle { display: none; cursor: pointer; width: 44px; height: 44px; border-radius: 10px;
+    flex-direction: column; justify-content: center; align-items: center; gap: 5px; }
+.nav-toggle span { width: 22px; height: 2px; background: #333; border-radius: 2px;
+    transition: transform .3s ease, opacity .2s ease; }
+.nav-checkbox:focus-visible ~ .nav-toggle { outline: 2px solid #e34a35; }
+.nav-checkbox:checked ~ .nav-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-checkbox:checked ~ .nav-toggle span:nth-child(2) { opacity: 0; }
+.nav-checkbox:checked ~ .nav-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* single Login button with dropdown */
+.login-menu { position: relative; }
+.login-btn {
+    list-style: none; cursor: pointer; user-select: none;
+    background: #e34a35; color: #fff; font-weight: 700; font-size: 14px;
+    padding: 10px 18px; border-radius: 8px;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: background .25s ease, box-shadow .25s ease, transform .2s ease;
+}
+.login-btn::-webkit-details-marker { display: none; }
+.login-btn svg { transition: transform .25s ease; }
+.login-btn:hover { background: #d9362e; box-shadow: 0 10px 22px rgba(227,74,53,.28); transform: translateY(-1px); }
+.login-menu[open] .login-btn svg { transform: rotate(180deg); }
+.login-btn:focus-visible { outline: 2px solid #333; outline-offset: 2px; }
+
+.login-dropdown {
+    position: absolute; right: 0; top: calc(100% + 12px);
+    min-width: 220px; padding: 8px; background: #fff;
+    border: 1px solid #eee; border-radius: 14px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.14); z-index: 1100;
+    animation: dropIn .22s cubic-bezier(.16,1,.3,1);
+}
+.login-dropdown a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px; border-radius: 9px; color: #333;
+    transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+.login-dropdown a:hover { background: #fff1ee; color: #e34a35; transform: translateX(3px); }
+@keyframes dropIn {
+    from { opacity: 0; transform: translateY(-8px) scale(.97); }
+    to   { opacity: 1; transform: none; }
+}
+
+@media (max-width: 1000px) {
+    .navbar { flex-direction: row; flex-wrap: wrap; min-height: 0; padding: 12px 0; gap: 12px; }
+    .nav-toggle { display: flex; }
+    nav { display: none; width: 100%; flex-direction: column; align-items: stretch; gap: 0; padding-top: 6px; }
+    .nav-checkbox:checked ~ nav { display: flex; animation: dropIn .25s ease; }
+    nav > a { padding: 13px 4px; border-bottom: 1px solid #f1f1f1; }
+    nav > a::after { display: none; }
+    nav > a.active { color: #e34a35; }
+    .login-menu { margin-top: 14px; }
+    .login-btn { width: 100%; justify-content: center; padding: 13px 18px; }
+    .login-dropdown { position: static; margin-top: 8px; box-shadow: none; min-width: 0; }
+    .school-name h1 { font-size: 16px; }
+    .header.is-scrolled .navbar { min-height: 0; }
+}
+
+/* ---- hero: cheap floating glow (transform only) ---- */
+.hero { position: relative; overflow: hidden; isolation: isolate; }
+.hero::before, .hero::after {
+    content: ""; position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
+}
+.hero::before { width: 420px; height: 420px; top: -120px; right: -80px;
+    background: radial-gradient(circle, rgba(227,74,53,.16), transparent 70%);
+    animation: floatBlob 14s ease-in-out infinite alternate; }
+.hero::after { width: 340px; height: 340px; bottom: -140px; left: -60px;
+    background: radial-gradient(circle, rgba(244,162,97,.20), transparent 70%);
+    animation: floatBlob 18s ease-in-out infinite alternate-reverse; }
+@keyframes floatBlob { to { transform: translate3d(-40px, 30px, 0) scale(1.15); } }
+.hero-overlay { position: relative; z-index: 1; }
+
+.hero-small, .hero h2, .hero-content > p:last-child {
+    opacity: 0; animation: heroRise .8s cubic-bezier(.16,1,.3,1) forwards;
+}
+.hero-small { animation-delay: .05s; }
+.hero h2 { animation-delay: .18s; }
+.hero-content > p:last-child { animation-delay: .32s; }
+@keyframes heroRise { from { transform: translate3d(0,22px,0); } to { opacity: 1; transform: none; } }
+
+/* ---- scroll reveal (JS sets data-reveal only on off-screen items) ---- */
+[data-reveal] {
+    opacity: 0; transform: translate3d(0, 24px, 0);
+    transition: opacity .6s cubic-bezier(.16,1,.3,1) var(--d, 0ms),
+                transform .6s cubic-bezier(.16,1,.3,1) var(--d, 0ms);
+}
+[data-reveal="left"]  { transform: translate3d(-36px, 0, 0); }
+[data-reveal="right"] { transform: translate3d(36px, 0, 0); }
+[data-reveal="zoom"]  { transform: scale(.92); }
+[data-reveal].is-visible { opacity: 1; transform: none; }
+
+/* ---- hover polish ---- */
+.dashboard-card, .highlight-card, .facility-card, .welcome-card {
+    transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s ease;
+}
+.dashboard-card:hover, .highlight-card:hover, .facility-card:hover {
+    transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,.10);
+}
+.dashboard-card { overflow: hidden; }
+.dashboard-card img { transition: transform .5s ease; }
+.dashboard-card:hover img { transform: scale(1.06); }
+.highlight-card span, .facility-card span, .card-icon, .dashboard-card-icon {
+    display: inline-block; transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+}
+.highlight-card:hover span, .facility-card:hover span,
+.welcome-card:hover .card-icon, .dashboard-card:hover .dashboard-card-icon {
+    transform: scale(1.15) rotate(-6deg);
+}
+.notice { transition: transform .3s ease, box-shadow .3s ease; }
+.notice:hover { transform: translateX(6px); box-shadow: 0 10px 25px rgba(0,0,0,.06); }
+
+.teacher-login, .admin-login, .admin-primary-button, button[type="submit"] {
+    position: relative; overflow: hidden;
+    transition: transform .2s ease, box-shadow .25s ease, filter .25s ease, background .25s ease;
+}
+.teacher-login:hover, .admin-login:hover, .admin-primary-button:hover, button[type="submit"]:hover {
+    transform: translateY(-2px); filter: brightness(1.05); box-shadow: 0 10px 22px rgba(0,0,0,.15);
+}
+.teacher-login:active, .admin-login:active, .admin-primary-button:active, button[type="submit"]:active {
+    transform: translateY(0) scale(.97);
+}
+.delete-button:hover { transform: rotate(-2deg); }
+.ripple-span { position: absolute; border-radius: 50%; background: rgba(255,255,255,.5);
+    transform: scale(0); animation: rippleAnim .6s ease-out; pointer-events: none; }
+@keyframes rippleAnim { to { transform: scale(2.6); opacity: 0; } }
+
+input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 4px rgba(227,74,53,.12); }
+
+.teacher-table-card tbody tr { animation: rowIn .45s ease both; animation-delay: calc(var(--i, 0) * 50ms); }
+@keyframes rowIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+
+.login-icon { animation: floatY 3s ease-in-out infinite; }
+@keyframes floatY { 50% { transform: translateY(-8px); } }
+
+/* smooth page-to-page fade (modern browsers; ignored elsewhere) */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
+
+/* scroll-to-top */
+#scrollTopBtn {
+    position: fixed; bottom: 24px; right: 24px; width: 46px; height: 46px; border-radius: 50%;
+    background: #e34a35; color: #fff; border: 0; font-size: 20px; cursor: pointer;
+    display: grid; place-items: center; box-shadow: 0 10px 25px rgba(0,0,0,.18);
+    opacity: 0; transform: translateY(20px) scale(.8); pointer-events: none;
+    transition: opacity .3s ease, transform .3s ease, background .3s ease; z-index: 2000;
+}
+#scrollTopBtn.show { opacity: 1; transform: none; pointer-events: auto; }
+#scrollTopBtn:hover { background: #d9362e; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important; scroll-behavior: auto !important;
+    }
+    .hero-small, .hero h2, .hero-content > p:last-child { opacity: 1; }
+}
+
+
+/* ---- desktop header: keep everything on one row ---- */
+.navbar { gap: 20px; }
+.brand { min-width: 0; flex: 0 1 auto; }
+.school-name h1 { font-size: 17px; line-height: 1.3; }
+nav { flex-wrap: nowrap; gap: 14px; flex-shrink: 0; }
+nav > a { white-space: nowrap; }
+
+@media (max-width: 1000px) {
+    .brand { flex: 1 1 0; }
+    .nav-toggle { flex-shrink: 0; }
+    nav { max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); overflow-y: auto; overscroll-behavior: contain; }
+    nav > a { padding: 11px 4px; }
+    .login-menu { margin: 12px 0 8px; }
+}
+@media (max-width: 600px) {
+    .logo { width: 48px; height: 48px; }
+    .school-name h1 { font-size: 14px; }
+    .top-contact { gap: 10px; justify-content: center; font-size: 13px; }
 }

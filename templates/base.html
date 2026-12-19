@@ -9,6 +9,9 @@
     <meta name="description"
           content="Official website of ATSBV School">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 
@@ -17,104 +20,7 @@
 
 <body>
 
-    <!-- TOP BAR -->
-    <div class="top-bar">
-        <div class="container">
-
-            <span>
-                Welcome, ATSBV CHHATARPUR NEW DELHI 110074
-            </span>
-
-            <div class="top-contact">
-                <span>📞 +91 99682 65579</span>
-                <span>✉️ atsbv1923081@gmail.com</span>
-            </div>
-
-        </div>
-    </div>
-
-
-    <!-- HEADER -->
-    <header class="header">
-
-        <div class="container navbar">
-
-            <!-- SCHOOL BRAND -->
-            <a href="{{ url_for('home') }}" class="brand">
-
-                <div class="logo">
-                    ATSBV
-                </div>
-
-                <div class="school-name">
-
-                    <h1>
-                        ACHARYA TULSI SARVODAYA BAL VIDYALAYA
-                    </h1>
-
-                    <p>
-                        Excellence • Discipline • Innovation
-                    </p>
-
-                </div>
-
-            </a>
-
-
-            <!-- NAVIGATION -->
-            <nav>
-
-                <a href="{{ url_for('home') }}">
-                    Home
-                </a>
-
-                <a href="{{ url_for('about') }}">
-                    About
-                </a>
-
-                <a href="{{ url_for('academics') }}">
-                    Academics
-                </a>
-
-                <a href="{{ url_for('facilities') }}">
-                    Facilities
-                </a>
-
-                <a href="{{ url_for('faculty') }}">
-                    Faculty
-                </a>
-
-                <a href="{{ url_for('achievements') }}">
-                    Achievements
-                </a>
-
-                <a href="{{ url_for('notices') }}">
-                    Notices
-                </a>
-
-                <a href="{{ url_for('gallery') }}">
-                    Gallery
-                </a>
-
-                <a href="{{ url_for('contact') }}">
-                    Contact
-                </a>
-
-                <a href="{{ url_for('teacher_login') }}"
-                   class="teacher-login">
-                    Teacher Login
-                </a>
-
-                <a href="/admin-login"
-                   class="admin-login">
-                    Admin
-                </a>
-
-            </nav>
-
-        </div>
-
-    </header>
+    {% include "_header.html" %}
 
 
     <!-- MAIN CONTENT -->

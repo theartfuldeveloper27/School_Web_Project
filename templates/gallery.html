@@ -12,6 +12,9 @@
 
     <title>Gallery | ATSBV</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
     <link
         rel="stylesheet"
         href="{{ url_for('static', filename='css/style.css') }}"
@@ -23,66 +26,7 @@
 <body>
 
 
-<header class="header">
-
-    <div class="container navbar">
-
-        <a href="/" class="brand">
-
-            <div class="logo">
-                ATSBV
-            </div>
-
-            <div class="school-name">
-
-                <h1>
-                    ATSBV
-                </h1>
-
-                <p>
-                    Official School Website
-                </p>
-
-            </div>
-
-        </a>
-
-
-        <nav>
-
-            <a href="/">
-                Home
-            </a>
-
-            <a href="/about">
-                About
-            </a>
-
-            <a href="/academics">
-                Academics
-            </a>
-
-            <a href="/faculty">
-                Faculty
-            </a>
-
-            <a href="/notices">
-                Notices
-            </a>
-
-            <a href="/gallery">
-                Gallery
-            </a>
-
-            <a href="/contact">
-                Contact
-            </a>
-
-        </nav>
-
-    </div>
-
-</header>
+{% include "_header.html" %}
 
 
 
@@ -123,7 +67,7 @@
 
             <div class="dashboard-card">
 
-                <img
+                <img loading="lazy" decoding="async"
                     src="{{ item['image_filename'] }}"
                     alt="{{ item['title'] }}"
                     style="
@@ -204,6 +148,7 @@
 </footer>
 
 
+<script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
 </body>
 
 </html>
