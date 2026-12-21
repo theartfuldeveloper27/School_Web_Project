@@ -100,7 +100,7 @@
         });
     }
 
-    function init() { setupScroll(); setupReveal(); setupRipple(); setupTables(); setupMenus(); }
+    function init() { setupScroll(); setupRipple(); setupTables(); setupMenus(); }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
     else init();
 })();

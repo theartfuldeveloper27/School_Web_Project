@@ -1,0 +1,37 @@
+/* mobile alignment: sab phones */
+html,body{overflow-x:clip}img,video,iframe{max-width:100%}
+@media(max-width:700px){
+.container{width:100%!important;box-sizing:border-box;padding-left:max(16px,env(safe-area-inset-left))!important;padding-right:max(16px,env(safe-area-inset-right))!important}
+.highlight-grid,.welcome-grid,.facility-grid,.dashboard-grid,.footer-grid{grid-template-columns:minmax(0,1fr)!important}
+.top-bar .container{flex-direction:column;gap:4px;text-align:center}.top-contact{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.brand,.school-name{min-width:0}.school-name h1{font-size:15px!important;overflow-wrap:anywhere}
+h1,h2,p{overflow-wrap:break-word}.teacher-table-card{overflow-x:auto}
+input,select,textarea{font-size:16px!important;max-width:100%;box-sizing:border-box}
+.login-page{padding-left:16px;padding-right:16px;box-sizing:border-box}.login-card{width:100%;box-sizing:border-box}
+footer{text-align:center;padding-bottom:env(safe-area-inset-bottom)}}
+#fxbar{position:fixed;z-index:9999;top:env(safe-area-inset-top);left:0;width:100%;height:3px;background:linear-gradient(90deg,#e34a35,#ffb347);transform-origin:left;transform:scaleX(var(--p,0));pointer-events:none}
+[data-device=island] #fxbar{left:35%;width:30%;height:6px;top:calc(env(safe-area-inset-top) + 4px);border-radius:9px;box-shadow:0 0 0 2px #000;background:linear-gradient(90deg,#30d158,#64d2ff)}
+[data-device=android] #fxbar{height:4px;background:#e34a35}
+#fxcookie{position:fixed;z-index:9998;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:420px;margin:auto;display:flex;gap:12px;align-items:center;padding:12px 16px;background:#14213d;color:#fff;border-radius:16px;font-size:13px}
+#fxcookie p{margin:0;flex:1}#fxcookie button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#fff;color:#14213d;font-weight:700}
+@media(prefers-reduced-motion:no-preference){
+@view-transition{navigation:auto}
+::view-transition-new(root){animation:.5s cubic-bezier(.16,1,.3,1) both fxfade}
+[data-device=notch]::view-transition-new(root){animation-name:fxsheet}
+[data-device=island]::view-transition-new(root){animation-name:fxisland;animation-duration:.7s}
+[data-device=android]::view-transition-new(root){animation-name:fxslide}
+[data-device=mac]::view-transition-new(root){animation-name:fxzoom;animation-duration:.65s}
+#fxcookie{animation:fxsheet .6s .8s cubic-bezier(.34,1.45,.5,1) both}
+@media(max-width:1000px){
+.nav-checkbox:checked~nav>*{animation:fxin .45s both}
+.nav-checkbox:checked~nav>:nth-child(2n){animation-delay:.07s}
+[data-device=island] .nav-checkbox:checked~nav{animation:fxisland .6s cubic-bezier(.2,1.25,.3,1)}
+[data-device=notch] .nav-checkbox:checked~nav{animation:fxsheet .55s cubic-bezier(.34,1.45,.5,1)}
+[data-device=android] .nav-checkbox:checked~nav{animation:fxripple .5s ease-out}}}
+@keyframes fxfade{from{opacity:0;transform:translateY(14px)}}
+@keyframes fxsheet{from{opacity:0;transform:translateY(80px)}}
+@keyframes fxslide{from{transform:translateX(100%)}}
+@keyframes fxzoom{from{opacity:0;transform:scale(1.07);filter:blur(12px)}}
+@keyframes fxin{from{opacity:0;transform:translateX(-18px)}}
+@keyframes fxisland{from{opacity:0;clip-path:inset(0 35% 92% 35% round 40px)}to{clip-path:inset(0 0 0 0 round 0)}}
+@keyframes fxripple{from{clip-path:circle(0 at 95% 0)}to{clip-path:circle(150% at 95% 0)}}

@@ -240,6 +240,7 @@ def teacher_login():
         password=request.form.get("password","")
         conn=get_db(); teacher=conn.execute("SELECT * FROM teachers WHERE teacher_id=%s",(tid,)).fetchone(); conn.close()
         ok=False
+        if not teacher: check_password_hash(DUMMY_HASH,password)
         if teacher:
             try: ok=check_password_hash(teacher["password"],password)
             except (ValueError,TypeError): ok=False
@@ -278,6 +279,7 @@ def admin_login():
         password=request.form.get("password","")
         conn=get_db(); admin=conn.execute("SELECT * FROM admins WHERE admin_id=%s",(aid,)).fetchone(); conn.close()
         ok=False
+        if not admin: check_password_hash(DUMMY_HASH,password)
         if admin:
             try: ok=check_password_hash(admin["password"],password)
             except (ValueError,TypeError): ok=False
@@ -631,5 +633,9 @@ def logout():
     session.clear()
     return redirect(url_for("home"))
 
+DUMMY_HASH = generate_password_hash("dummy-password")
+from security import harden
+harden(app, get_db)
+
 if __name__ == "__main__":
-    app.run(host="0.0.0.0" , port=5000, debug=True)
+    app.run(host="0.0.0.0" , port=5000, debug=False)
