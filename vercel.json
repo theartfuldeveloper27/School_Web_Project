@@ -1,13 +1,13 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "$schema": "https://vercel.sh",
   "rewrites": [
     {
       "source": "/static/(.*)",
-      "destination": "/public/static/$1"
+      "destination": "/static/$1"
     },
     {
       "source": "/(.*)",
-      "destination": "/atsbv.py"
+      "destination": "/app.py"
     }
   ],
   "headers": [

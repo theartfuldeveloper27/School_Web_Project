@@ -2,9 +2,7 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-site-verification" content="Nmlnp8Z9Ry9GGDYFYoDJLIFOBhpx1VP2Ec2gb8kqfJE" />
     <title>
@@ -14,16 +12,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='css/fx.css') }}"
-    >
-
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/fx.css') }}">
 </head>
 
-
 <body>
-
 
 <!-- =========================================================
      TOP BAR
@@ -32,51 +25,35 @@
 {% include "_header.html" %}
 
 
-
 <!-- =========================================================
      HERO
 ========================================================= -->
 
 <section class="hero">
-
     <div class="hero-overlay">
-
         <div class="hero-content">
-
             <p class="hero-small">
-
                 WELCOME TO
                 {{ school_info['school_name'] if school_info else 'ATSBV' }}
-
             </p>
 
-
             <h2>
-
                 Shaping Young Minds
                 <br>
                 Building Bright Futures
-
             </h2>
 
-
             <p>
-
                 {{
                     school_info['tagline']
                     if school_info and school_info['tagline']
                     else
                     'Education, values, innovation and excellence for every student.'
                 }}
-
             </p>
-
         </div>
-
     </div>
-
 </section>
-
 
 
 <!-- =========================================================
@@ -84,84 +61,49 @@
 ========================================================= -->
 
 <section class="section">
-
     <div class="container">
-
         <div class="section-heading">
-
-            <p>
-                WELCOME TO OUR SCHOOL
-            </p>
-
+            <p>WELCOME TO OUR SCHOOL</p>
             <h2>
                 {{ school_info['school_name'] if school_info else 'ATSBV' }}
             </h2>
-
         </div>
 
-
         <div class="welcome-grid">
-
-
             <div>
-
-                <h3>
-                    Education With Purpose
-                </h3>
-
+                <h3>Education With Purpose</h3>
                 <p>
-
                     {{
                         school_info['about_text']
                         if school_info and school_info['about_text']
                         else
                         'Our school is committed to providing quality education, developing strong values and creating a positive learning environment for every student.'
                     }}
-
                 </p>
 
-
                 <p style="margin-top:15px;">
-
                     We believe education is not only about
                     academic success, but also about discipline,
                     confidence, creativity, responsibility and
                     preparing students for a bright future.
-
                 </p>
-
             </div>
 
-
             <div class="welcome-card">
-
-                <div class="card-icon">
-                    🏫
-                </div>
-
-                <h3>
-                    Our School
-                </h3>
-
+                <div class="card-icon">🏫</div>
+                <h3>Our School</h3>
                 <p>
-
                     {{
                         school_info['tagline']
                         if school_info and school_info['tagline']
                         else
                         'Excellence • Discipline • Innovation'
                     }}
-
                 </p>
-
             </div>
-
         </div>
-
     </div>
-
 </section>
-
 
 
 <!-- =========================================================
@@ -169,112 +111,58 @@
 ========================================================= -->
 
 <section class="section">
-
     <div class="container">
-
         <div class="section-heading">
-
-            <p>
-                SCHOOL UPDATES
-            </p>
-
-            <h2>
-                Latest Notices
-            </h2>
-
+            <p>SCHOOL UPDATES</p>
+            <h2>Latest Notices</h2>
         </div>
 
-
         {% if latest_notices %}
-
         <div class="dashboard-grid">
-
             {% for notice in latest_notices %}
-
             <div class="dashboard-card">
-
                 <div class="dashboard-card-icon">
-
                     {% if notice['important'] %}
                         🔴
                     {% else %}
                         📢
                     {% endif %}
-
                 </div>
 
-
-                <h3>
-                    {{ notice['title'] }}
-                </h3>
-
+                <h3>{{ notice['title'] }}</h3>
 
                 {% if notice['notice_date'] %}
-
-                <p>
-                    📅 {{ notice['notice_date'] }}
-                </p>
-
+                <p>📅 {{ notice['notice_date'] }}</p>
                 {% endif %}
 
-
-                <p>
-                    {{ notice['description'] }}
-                </p>
-
+                <p>{{ notice['description'] }}</p>
 
                 {% if notice['important'] %}
-
-                <span class="coming-soon">
-                    Important Notice
-                </span>
-
+                <span class="coming-soon">Important Notice</span>
                 {% endif %}
-
             </div>
-
             {% endfor %}
-
         </div>
 
         {% else %}
-
         <div class="welcome-card">
-
-            <div class="card-icon">
-                📢
-            </div>
-
-            <h3>
-                No New Notices
-            </h3>
-
+            <div class="card-icon">📢</div>
+            <h3>No New Notices</h3>
             <p>
                 There are currently no new school notices.
                 Please check this section regularly for
                 announcements and updates.
             </p>
-
         </div>
-
         {% endif %}
 
-
         <div style="text-align:center;margin-top:30px;">
-
-            <a
-                href="/notices"
-                class="teacher-login"
-            >
+            <a href="/notices" class="teacher-login">
                 View All Notices →
             </a>
-
         </div>
-
     </div>
-
 </section>
-
 
 
 <!-- =========================================================
@@ -282,96 +170,46 @@
 ========================================================= -->
 
 <section class="section">
-
     <div class="container principal-section">
-
-
         <div class="principal-photo">
-
             {% if principal and principal['photo_filename'] %}
-
             <img loading="lazy" decoding="async"
                 src="{{ principal['photo_filename'] }}"
                 alt="{{ principal['name'] or 'Principal' }}"
-                style="
-                    width:100%;
-                    height:400px;
-                    object-fit:cover;
-                    border-radius:24px;
-                "
+                style="width:100%;height:400px;object-fit:cover;border-radius:24px;"
             >
-
             {% else %}
-
-            <div>
-                Principal Photo
-            </div>
-
+            <div>Principal Photo</div>
             {% endif %}
-
         </div>
 
-
         <div class="principal-message">
-
-            <p class="section-label">
-                PRINCIPAL'S MESSAGE
-            </p>
-
-
-            <h2>
-                Message from the Principal
-            </h2>
-
+            <p class="section-label">PRINCIPAL'S MESSAGE</p>
+            <h2>Message from the Principal</h2>
 
             {% if principal and principal['message'] %}
-
-            <p style="white-space:pre-line;">
-                {{ principal['message'] }}
-            </p>
-
+            <p style="white-space:pre-line;">{{ principal['message'] }}</p>
             {% else %}
-
             <p>
-
                 Welcome to our school website. We are committed
                 to providing a safe, supportive and inspiring
                 environment where every student can learn,
                 grow and achieve their potential.
-
             </p>
-
             {% endif %}
-
 
             {% if principal and principal['name'] %}
-
             <p>
-
-                <strong>
-                    {{ principal['name'] }}
-                </strong>
-
+                <strong>{{ principal['name'] }}</strong>
                 <br>
-
                 {{ principal['designation'] or 'Principal' }}
-
             </p>
-
             {% else %}
-
-            <p>
-                <strong>Principal</strong>
-            </p>
-
+            <p><strong>Principal</strong></p>
             {% endif %}
-
         </div>
-
     </div>
-
 </section>
-
 
 
 <!-- =========================================================
@@ -379,160 +217,77 @@
 ========================================================= -->
 
 <section class="section">
-
     <div class="container">
-
         <div class="section-heading">
-
-            <p>
-                CAMPUS & INFRASTRUCTURE
-            </p>
-
-            <h2>
-                Our Facilities
-            </h2>
-
+            <p>CAMPUS & INFRASTRUCTURE</p>
+            <h2>Our Facilities</h2>
         </div>
 
-
         {% if facilities %}
-
         <div class="dashboard-grid">
-
             {% for facility in facilities %}
-
             <div class="dashboard-card">
-
-                <div class="dashboard-card-icon">
-                    🏢
-                </div>
-
-
-                <h3>
-                    {{ facility['name'] }}
-                </h3>
-
+                <div class="dashboard-card-icon">🏢</div>
+                <h3>{{ facility['name'] }}</h3>
 
                 {% if facility['category'] %}
-
-                <p>
-                    <strong>
-                        {{ facility['category'] }}
-                    </strong>
-                </p>
-
+                <p><strong>{{ facility['category'] }}</strong></p>
                 {% endif %}
-
 
                 {% if facility['description'] %}
-
-                <p>
-                    {{ facility['description'] }}
-                </p>
-
+                <p>{{ facility['description'] }}</p>
                 {% endif %}
-
             </div>
-
             {% endfor %}
-
         </div>
 
         {% else %}
-
         <div class="dashboard-grid">
-
             <div class="dashboard-card">
-
-                <div class="dashboard-card-icon">
-                    🔬
-                </div>
-
-                <h3>
-                    Science Laboratories
-                </h3>
-
+                <div class="dashboard-card-icon">🔬</div>
+                <h3>Science Laboratories</h3>
                 <p>
                     Dedicated learning spaces for practical
                     science education and experiments.
                 </p>
-
             </div>
 
-
             <div class="dashboard-card">
-
-                <div class="dashboard-card-icon">
-                    💻
-                </div>
-
-                <h3>
-                    Computer Laboratory
-                </h3>
-
+                <div class="dashboard-card-icon">💻</div>
+                <h3>Computer Laboratory</h3>
                 <p>
                     Technology-enabled facilities supporting
                     digital learning and computer education.
                 </p>
-
             </div>
 
-
             <div class="dashboard-card">
-
-                <div class="dashboard-card-icon">
-                    📚
-                </div>
-
-                <h3>
-                    Library
-                </h3>
-
+                <div class="dashboard-card-icon">📚</div>
+                <h3>Library</h3>
                 <p>
                     A learning environment where students
                     can read, study and explore knowledge.
                 </p>
-
             </div>
 
-
             <div class="dashboard-card">
-
-                <div class="dashboard-card-icon">
-                    ⚽
-                </div>
-
-                <h3>
-                    Sports Facilities
-                </h3>
-
+                <div class="dashboard-card-icon">⚽</div>
+                <h3>Sports Facilities</h3>
                 <p>
                     Facilities encouraging physical activity,
                     teamwork and sportsmanship.
                 </p>
-
             </div>
-
         </div>
-
         {% endif %}
 
-
         <div style="text-align:center;margin-top:30px;">
-
-            <a
-                href="/facilities"
-                class="teacher-login"
-            >
+            <a href="/facilities" class="teacher-login">
                 Explore All Facilities →
             </a>
-
         </div>
-
     </div>
-
 </section>
-
 
 
 <!-- =========================================================
@@ -540,775 +295,16 @@
 ========================================================= -->
 
 <section class="section">
-
     <div class="container">
-
         <div class="section-heading">
-
-            <p>
-                OUR EDUCATORS
-            </p>
-
-            <h2>
-                Meet Our Faculty
-            </h2>
-
+            <p>OUR EDUCATORS</p>
+            <h2>Meet Our Faculty</h2>
         </div>
-
 
         {% if teachers %}
-
         <div class="dashboard-grid">
-
             {% for teacher in teachers %}
-
             <div class="dashboard-card">
+                <div class="dashboard-card-icon">👩‍🏫</div>
+                <h3>{{ teacher['name'] }}</h3>
 
-                <div class="dashboard-card-icon">
-                    👩‍🏫
-                </div>
-
-
-                <h3>
-                    {{ teacher['name'] }}
-                </h3>
-
-
-                {% if teacher['subject'] %}
-
-                <p>
-                    <strong>
-                        {{ teacher['subject'] }}
-                    </strong>
-                </p>
-
-                {% endif %}
-
-
-                {% if teacher['assigned_class'] %}
-
-                <p>
-                    Classes:
-                    {{ teacher['assigned_class'] }}
-                </p>
-
-                {% endif %}
-
-
-                {% if teacher['class_teacher_of'] %}
-
-                <p>
-                    Class Teacher:
-                    {{ teacher['class_teacher_of'] }}
-                </p>
-
-                {% endif %}
-
-            </div>
-
-            {% endfor %}
-
-        </div>
-
-        {% else %}
-
-        <div class="welcome-card">
-
-            <div class="card-icon">
-                👩‍🏫
-            </div>
-
-            <h3>
-                Dedicated Faculty
-            </h3>
-
-            <p>
-                Our dedicated teachers work to support
-                students in their academic and personal
-                development.
-            </p>
-
-        </div>
-
-        {% endif %}
-
-
-        <div style="text-align:center;margin-top:30px;">
-
-            <a
-                href="/faculty"
-                class="teacher-login"
-            >
-                View Full Faculty →
-            </a>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-
-<!-- =========================================================
-     ACHIEVEMENTS
-========================================================= -->
-
-<section class="section">
-
-    <div class="container">
-
-        <div class="section-heading">
-
-            <p>
-                CELEBRATING SUCCESS
-            </p>
-
-            <h2>
-                Achievements & Awards
-            </h2>
-
-        </div>
-
-
-        {% if achievements %}
-
-        <div class="dashboard-grid">
-
-            {% for achievement in achievements %}
-
-            <div class="dashboard-card">
-
-                <div class="dashboard-card-icon">
-                    🏆
-                </div>
-
-
-                <h3>
-                    {{ achievement['title'] }}
-                </h3>
-
-
-                {% if achievement['achievement_date'] %}
-
-                <p>
-                    📅 {{ achievement['achievement_date'] }}
-                </p>
-
-                {% endif %}
-
-
-                {% if achievement['category'] %}
-
-                <p>
-                    <strong>
-                        {{ achievement['category'] }}
-                    </strong>
-                </p>
-
-                {% endif %}
-
-
-                {% if achievement['description'] %}
-
-                <p>
-                    {{ achievement['description'] }}
-                </p>
-
-                {% endif %}
-
-            </div>
-
-            {% endfor %}
-
-        </div>
-
-        {% else %}
-
-        <div class="welcome-card">
-
-            <div class="card-icon">
-                🏆
-            </div>
-
-            <h3>
-                Our Achievements
-            </h3>
-
-            <p>
-                School achievements, awards and student
-                accomplishments will appear here.
-            </p>
-
-        </div>
-
-        {% endif %}
-
-
-        <div style="text-align:center;margin-top:30px;">
-
-            <a
-                href="/achievements"
-                class="teacher-login"
-            >
-                View All Achievements →
-            </a>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-
-<!-- =========================================================
-     GALLERY
-========================================================= -->
-
-<section class="section">
-
-    <div class="container">
-
-        <div class="section-heading">
-
-            <p>
-                SCHOOL LIFE
-            </p>
-
-            <h2>
-                From Our Gallery
-            </h2>
-
-        </div>
-
-
-        {% if gallery_items %}
-
-        <div class="dashboard-grid">
-
-            {% for item in gallery_items %}
-
-            <div class="dashboard-card">
-
-                <img loading="lazy" decoding="async"
-                    src="{{ item['image_filename'] }}"
-                    alt="{{ item['title'] }}"
-                    style="
-                        width:100%;
-                        height:220px;
-                        object-fit:cover;
-                        border-radius:18px;
-                        margin-bottom:18px;
-                    "
-                >
-
-
-                <h3>
-                    {{ item['title'] }}
-                </h3>
-
-
-                {% if item['event_date'] %}
-
-                <p>
-                    📅 {{ item['event_date'] }}
-                </p>
-
-                {% endif %}
-
-
-                {% if item['description'] %}
-
-                <p>
-                    {{ item['description'] }}
-                </p>
-
-                {% endif %}
-
-            </div>
-
-            {% endfor %}
-
-        </div>
-
-        {% else %}
-
-        <div class="welcome-card">
-
-            <div class="card-icon">
-                🖼️
-            </div>
-
-            <h3>
-                School Gallery
-            </h3>
-
-            <p>
-                Photos from school events, activities,
-                celebrations and important moments
-                will appear here.
-            </p>
-
-        </div>
-
-        {% endif %}
-
-
-        <div style="text-align:center;margin-top:30px;">
-
-            <a
-                href="/gallery"
-                class="teacher-login"
-            >
-                View Full Gallery →
-            </a>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-
-<!-- =========================================================
-     CAMPUS / VIRTUAL TOUR
-========================================================= -->
-
-<section class="section">
-
-    <div class="container">
-
-        <div class="section-heading">
-
-            <p>
-                EXPLORE OUR CAMPUS
-            </p>
-
-            <h2>
-                Discover Our School
-            </h2>
-
-        </div>
-
-
-        <div class="welcome-grid">
-
-
-            <div class="welcome-card">
-
-                <div class="card-icon">
-                    🌐
-                </div>
-
-                <h3>
-                    360° Campus View
-                </h3>
-
-                <p>
-                    Explore our school campus through
-                    an interactive 360° experience.
-                    Discover classrooms, facilities
-                    and important areas of the campus.
-                </p>
-
-                <span class="coming-soon">
-                    Coming Soon
-                </span>
-
-            </div>
-
-
-            <div class="welcome-card">
-
-                <div class="card-icon">
-                    🚶
-                </div>
-
-                <h3>
-                    Virtual School Tour
-                </h3>
-
-                <p>
-                    Take a virtual journey through the
-                    school and explore the learning
-                    environment from anywhere.
-                </p>
-
-                <span class="coming-soon">
-                    Coming Soon
-                </span>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-
-<!-- =========================================================
-     QUICK ACCESS
-========================================================= -->
-
-<section class="section">
-
-    <div class="container">
-
-        <div class="section-heading">
-
-            <p>
-                EXPLORE ATSBV
-            </p>
-
-            <h2>
-                Quick Access
-            </h2>
-
-        </div>
-
-
-        <div class="dashboard-grid">
-
-
-            <a href="/about" class="dashboard-card-link">
-
-                <div class="dashboard-card">
-
-                    <div class="dashboard-card-icon">
-                        🏫
-                    </div>
-
-                    <h3>
-                        About Our School
-                    </h3>
-
-                    <p>
-                        Learn more about our school,
-                        vision, values and educational
-                        approach.
-                    </p>
-
-                </div>
-
-            </a>
-
-
-            <a href="/academics" class="dashboard-card-link">
-
-                <div class="dashboard-card">
-
-                    <div class="dashboard-card-icon">
-                        📖
-                    </div>
-
-                    <h3>
-                        Academics
-                    </h3>
-
-                    <p>
-                        Explore academics, learning
-                        programmes and educational
-                        activities.
-                    </p>
-
-                </div>
-
-            </a>
-
-
-            <a href="/notices" class="dashboard-card-link">
-
-                <div class="dashboard-card">
-
-                    <div class="dashboard-card-icon">
-                        📢
-                    </div>
-
-                    <h3>
-                        Notices
-                    </h3>
-
-                    <p>
-                        View official school announcements
-                        and important updates.
-                    </p>
-
-                </div>
-
-            </a>
-
-
-            <a href="/contact" class="dashboard-card-link">
-
-                <div class="dashboard-card">
-
-                    <div class="dashboard-card-icon">
-                        📞
-                    </div>
-
-                    <h3>
-                        Contact School
-                    </h3>
-
-                    <p>
-                        Find school contact details,
-                        address and other information.
-                    </p>
-
-                </div>
-
-            </a>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-
-<!-- =========================================================
-     CONTACT INFORMATION
-========================================================= -->
-
-<section class="section">
-
-    <div class="container">
-
-        <div class="section-heading">
-
-            <p>
-                GET IN TOUCH
-            </p>
-
-            <h2>
-                School Contact Information
-            </h2>
-
-        </div>
-
-
-        <div class="welcome-grid">
-
-
-            <div class="welcome-card">
-
-                <div class="card-icon">
-                    📍
-                </div>
-
-                <h3>
-                    School Address
-                </h3>
-
-                <p>
-
-                    {{
-                        school_info['address']
-                        if school_info and school_info['address']
-                        else
-                        'School address will be updated here.'
-                    }}
-
-                </p>
-
-            </div>
-
-
-            <div class="welcome-card">
-
-                <div class="card-icon">
-                    📞
-                </div>
-
-                <h3>
-                    Contact Number
-                </h3>
-
-                <p>
-
-                    {{
-                        school_info['phone']
-                        if school_info and school_info['phone']
-                        else
-                        'School contact number will be updated here.'
-                    }}
-
-                </p>
-
-            </div>
-
-
-            <div class="welcome-card">
-
-                <div class="card-icon">
-                    ✉️
-                </div>
-
-                <h3>
-                    Email Address
-                </h3>
-
-                <p>
-
-                    {{
-                        school_info['email']
-                        if school_info and school_info['email']
-                        else
-                        'School email will be updated here.'
-                    }}
-
-                </p>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-
-<!-- =========================================================
-     FOOTER
-========================================================= -->
-
-<footer>
-
-    <div class="container footer-grid">
-
-
-        <div>
-
-            <h3>
-                {{
-                    school_info['school_name']
-                    if school_info
-                    else 'ATSBV'
-                }}
-            </h3>
-
-            <p>
-                {{
-                    school_info['tagline']
-                    if school_info and school_info['tagline']
-                    else 'Official school website.'
-                }}
-            </p>
-
-        </div>
-
-
-
-        <div>
-
-            <h3>
-                Quick Links
-            </h3>
-
-            <a href="/">
-                Home
-            </a>
-
-            <a href="/about">
-                About
-            </a>
-
-            <a href="/academics">
-                Academics
-            </a>
-
-            <a href="/facilities">
-                Facilities
-            </a>
-
-            <a href="/faculty">
-                Faculty
-            </a>
-
-            <a href="/achievements">
-                Achievements
-            </a>
-
-            <a href="/notices">
-                Notices
-            </a>
-
-            <a href="/gallery">
-                Gallery
-            </a>
-
-            <a href="/contact">
-                Contact
-            </a>
-
-        </div>
-
-
-
-        <div>
-
-            <h3>
-                Contact
-            </h3>
-
-
-            {% if school_info %}
-
-                {% if school_info['address'] %}
-                <p>
-                    📍 {{ school_info['address'] }}
-                </p>
-                {% endif %}
-
-
-                {% if school_info['phone'] %}
-                <p>
-                    📞 {{ school_info['phone'] }}
-                </p>
-                {% endif %}
-
-
-                {% if school_info['email'] %}
-                <p>
-                    ✉️ {{ school_info['email'] }}
-                </p>
-                {% endif %}
-
-            {% endif %}
-
-        </div>
-
-
-    </div>
-
-
-    <div class="copyright">
-
-        © 2026
-        {{
-            school_info['school_name']
-            if school_info
-            else 'ATSBV'
-        }}
-        . All Rights Reserved.
-
-    </div>
-
-</footer>
-
-
-
-<script
-    src="{{ url_for('static', filename='js/script.js') }}"
-></script>
-
-
-</body>
-
-</html>
